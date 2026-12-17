@@ -27,6 +27,10 @@
   font-size: 1.125rem;
 }
 
+.card .timeUp {
+  font-weight: 600;
+}
+
 .card .waiting {
   margin: 22px 0 0 -0.45em;
   color: var(--blue);

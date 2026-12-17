@@ -124,7 +124,8 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   const keep = useEffectEvent(() => {
     // Законченный вариант сервер удалит сам, когда до него дойдёт результат.
     if (!signedIn || !inBrowser || finished) return;
-    saveDraft(variant, mode, hasWork ? { index, answers, solutions, checked, startedAt, seconds, times: clock.current.times, reviews, part, spent, resting } : null);
+    // Первую часть русского пишут в тетради: на сайте ответов ещё нет, но часть уже закончена.
+    saveDraft(variant, mode, hasWork || part > 0 ? { index, answers, solutions, checked, startedAt, seconds, times: clock.current.times, reviews, part, spent, resting } : null);
   });
 
   useEffect(() => keep(), [index, answers, solutions, checked, reviews, resting, finished]);
@@ -262,6 +263,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
         <NotebookBreak
           key={id}
           task={toCheck}
+          timeUp={spent >= parts.slice(0, part).reduce((sum, { minutes }) => sum + minutes * 60, 0)}
           value={marks}
           onChange={(value) => setAnswers({ ...answers, [id]: value })}
           onDone={() => close(marks.slice(1))}

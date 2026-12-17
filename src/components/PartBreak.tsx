@@ -25,14 +25,16 @@ export function PartBreak({ variant, part, minutes, exitHref, onStart }: Props) 
   );
 }
 
-type CheckingProps = { task: DictationTask | SentenceTask; value: string; onChange: (value: string) => void; onDone: () => void; onSkip: () => void };
+/** timeUp — часть закончилась сама, потому что вышло время. */
+type CheckingProps = { task: DictationTask | SentenceTask; timeUp: boolean; value: string; onChange: (value: string) => void; onDone: () => void; onSkip: () => void };
 
 /** Работу в тетради проверяют сразу после своей части: к ней уже не вернуться, подсмотреть нечего. */
-export function NotebookBreak({ task, value, onChange, onDone, onSkip }: CheckingProps) {
+export function NotebookBreak({ task, timeUp, value, onChange, onDone, onSkip }: CheckingProps) {
   const dictation = task.kind === "dictation";
   return (
     <Card title={dictation ? "Проверь диктант" : `Проверь задание ${task.label}`} wide>
-      <p>{dictation ? "Часть закончена, время не идёт." : task.text}</p>
+      {dictation && timeUp && <p className={styles.timeUp}>Время вышло, и часть закончилась. Все записанные ответы засчитаны.</p>}
+      <p>{!dictation ? task.text : timeUp ? "Теперь можно не спешить: время не идёт." : "Часть закончена, время не идёт."}</p>
       <div className={styles.check}>
         {dictation ? <DictationCheck task={task} value={value} onChange={onChange} /> : <SentenceCheck task={task} value={value} onChange={onChange} />}
       </div>
