@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const student = await currentStudent();
   return (
-    <html lang="ru" className={`${text.variable} ${display.variable}`}>
+    // При переходе на другую страницу сразу показываем её начало, без плавной прокрутки.
+    <html lang="ru" data-scroll-behavior="smooth" className={`${text.variable} ${display.variable}`}>
       <body>
         <SiteHeader login={student?.login} admin={student?.admin} fresh={student?.admin ? countNewFeedback() : 0} />
         <main>{children}</main>

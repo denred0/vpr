@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { isAnswered, needsModel, type Task, type Variant } from "@/data/variants";
 import { draftKey, finishDraft, isDone, isKept, loadDrafts, partsOf, saveDraft, useInBrowser, useOutdated, type Draft } from "@/lib/drafts";
@@ -128,6 +128,11 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   });
 
   useEffect(() => keep(), [index, answers, solutions, checked, reviews, resting, finished]);
+
+  // Черновик загружается уже после перехода, и страница вырастает: сами показываем вариант с начала.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
 
   function goTo(next: number) {
     countTime();
