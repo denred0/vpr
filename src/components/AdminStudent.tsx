@@ -25,9 +25,9 @@ export function AdminStudent({ student, attempts, drafts }: Props) {
     <Results attempts={attempts} back={{ href: `/admin/${student.id}`, label: student.login }} own={false}>
       <div className={cabinet.head}>
         <div className={styles.name}>
-          <Link href="/admin">Все ученики</Link>
+          <Link href={student.guest ? "/admin/gosti" : "/admin"}>{student.guest ? "Все гости" : "Все ученики"}</Link>
           <h1>{student.login}</h1>
-          <p>{student.admin && "Админ. "}Регистрация {formatDay(student.registeredAt)}</p>
+          <p>{student.guest ? "Без регистрации" : <>{student.admin && "Админ. "}Регистрация {formatDay(student.registeredAt)}</>}</p>
         </div>
         {attempts.length + drafts.length > 0 && <Reset student={student} attempts={attempts.length} drafts={drafts.length} />}
       </div>
@@ -70,7 +70,7 @@ function Reset({ student, attempts, drafts }: { student: StudentInfo; attempts: 
       <button type="button" className={`button ${styles.danger}`} onClick={() => dialog.current?.showModal()}>Сбросить прогресс</button>
       <dialog ref={dialog} className={dialogs.dialog} aria-labelledby="reset-title" aria-describedby="reset-text">
         <h2 id="reset-title">Точно сбросить прогресс?</h2>
-        <p id="reset-text" className={styles.lost}>У ученика «{student.login}» сотрётся {lost}. Вернуть их будет нельзя. Логин и пароль останутся.</p>
+        <p id="reset-text" className={styles.lost}>{student.guest ? `У гостя сотрётся ${lost}. Вернуть их будет нельзя.` : `У ученика «${student.login}» сотрётся ${lost}. Вернуть их будет нельзя. Логин и пароль останутся.`}</p>
         {state === "failed" && <p className={styles.error} role="alert">Не получилось сбросить. Попробуй ещё раз.</p>}
         <div className={dialogs.actions}>
           <button type="button" className="button primary" autoFocus onClick={() => dialog.current?.close()}>Отмена</button>

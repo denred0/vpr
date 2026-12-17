@@ -84,8 +84,7 @@ const UNIQUE_TAKEN = 2067;
 /** Кого впустить. */
 type Entered = { id: string; admin?: boolean };
 
-/** guest — номер, под которым решали до входа: его результаты переходят к ученику. */
-export async function logIn(form: AccountForm, guest?: string): Promise<Entered | AccountError> {
+export async function logIn(form: AccountForm): Promise<Entered | AccountError> {
   const key = loginKey(form.login);
   if (isBlocked(key)) return tooMany;
   countTry(key);
@@ -93,21 +92,20 @@ export async function logIn(form: AccountForm, guest?: string): Promise<Entered 
   const id = admin ? (same(form.password, adminSettings()!.password) ? adminStudent(form) : undefined) : (await findStudent(form)).id;
   if (!id) return { message: "Логин или пароль не подходят. Проверь, всё ли написано верно." };
   failures.delete(key);
-  if (guest) db().prepare("UPDATE OR IGNORE attempts SET student_id = ? WHERE student_id = ?").run(id, guest);
   return { id, admin };
 }
 
-export async function register(form: AccountForm, guest?: string): Promise<Entered | AccountError> {
+export async function register(form: AccountForm): Promise<Entered | AccountError> {
   if (form.password.length < SHORTEST_PASSWORD) return { field: "password", message: `Пароль короткий, нужно хотя бы ${SHORTEST_PASSWORD} знаков.` };
   const key = loginKey(form.login);
   if (isAdminLogin(form.login)) {
-    const result = await logIn(form, guest);
+    const result = await logIn(form);
     return "id" in result || result === tooMany ? result : taken;
   }
   if (isBlocked(key)) return tooMany;
   const found = await findStudent(form);
   // Уже зарегистрирован и знает пароль: просто впускаем.
-  if (found.id) return logIn(form, guest);
+  if (found.id) return logIn(form);
   if (found.taken) {
     countTry(key);
     return taken;
@@ -115,10 +113,6 @@ export async function register(form: AccountForm, guest?: string): Promise<Enter
   const now = new Date().toISOString();
   const values = [form.login, key, await hashPassword(form.password), now];
   try {
-    if (guest) {
-      const { changes } = db().prepare("UPDATE students SET login = ?, login_key = ?, password = ?, registered_at = ? WHERE id = ? AND login_key IS NULL").run(...values, guest);
-      if (changes) return { id: guest };
-    }
     const id = randomUUID();
     db().prepare("INSERT INTO students (login, login_key, password, registered_at, id, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(...values, id, now);
     return { id };
@@ -155,7 +149,8 @@ export function closeSession(token: string) {
   db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
 }
 
-// Гость: случайный номер без логина. Нужен только для счёта проверок моделью.
+// Гость: случайный номер без логина. По нему считаем проверки моделью и показываем админу результаты.
+// К ученику они не переходят, даже если гость потом зарегистрируется: мы не говорим ему, что они сохранены.
 
 export function isGuest(id: string): boolean {
   return db().prepare("SELECT 1 FROM students WHERE id = ? AND login_key IS NULL").get(id) !== undefined;

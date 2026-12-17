@@ -7,7 +7,7 @@ import { isAnswered, needsModel, type Task, type Variant } from "@/data/variants
 import { draftKey, finishDraft, isDone, isKept, loadDrafts, partsOf, saveDraft, useInBrowser, useOutdated, type Draft } from "@/lib/drafts";
 import { materialFor } from "@/lib/material";
 import type { Mode } from "@/lib/modes";
-import { saveAttempt, type Attempt } from "@/lib/progress";
+import { saveAttempt, saveGuestAttempt, type Attempt } from "@/lib/progress";
 import { fetchReview } from "@/lib/review";
 import { inNotebook, isChecking, isComplete, isNotebook, startChecking } from "@/lib/russian";
 import { resultOf } from "@/lib/solution";
@@ -24,7 +24,7 @@ import styles from "./VariantPlayer.module.css";
 /** Если страница молчала дольше, ученик отходил или телефон спал. Столько засчитываем, остальное считаем перерывом. */
 const LONGEST_PAUSE = 5 * 60 * 1000;
 
-/** signedIn — ученик вошёл. У гостя ни черновик, ни результат не сохраняются. */
+/** signedIn — ученик вошёл. У гостя черновик не сохраняется, а результат потом видит только админ. */
 type Props = { variant: Variant; mode: Mode; signedIn: boolean };
 
 export function VariantPlayer(props: Props) {
@@ -195,6 +195,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
     };
     setFinished({ attempt, timeUp: time >= limit, failed: false });
     if (signedIn) void save(attempt);
+    else saveGuestAttempt(attempt);
     window.scrollTo({ top: 0 });
   }
 

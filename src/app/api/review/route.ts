@@ -1,6 +1,6 @@
 import { ModelError } from "@/server/cloudru";
 import { parseQuestion, review, savedReview } from "@/server/reviews";
-import { payerOfReview } from "@/server/student";
+import { visitor } from "@/server/student";
 
 /** Проверяет ответ своими словами. 503 значит, что сейчас не получилось: сайт покажет образец. */
 export async function POST(request: Request) {
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const saved = savedReview(question);
   if (saved) return Response.json(saved);
   try {
-    const result = await review(await payerOfReview(), question);
+    const result = await review(await visitor(), question);
     if (result) return Response.json(result);
     console.warn("Проверка моделью: лимит на сегодня исчерпан");
   } catch (error) {

@@ -100,6 +100,11 @@ export async function saveAttempt(attempt: Attempt, draftVersions: string[]): Pr
   return saved;
 }
 
+/** Результат гостя, для админа. Ни ответа, ни ошибки не показываем и список результатов не обновляем. */
+export function saveGuestAttempt(attempt: Attempt) {
+  void send(attempt);
+}
+
 const OLD_KEY = "galochka-attempts-v2";
 
 /** Раньше результаты лежали в браузере. Переносим их в базу и убираем отсюда только то, что дошло. */

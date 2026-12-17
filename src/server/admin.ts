@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import type { SubjectId } from "@/data/catalog";
+import { formatMoment } from "@/lib/dates";
 import { countVariants, rightShare } from "@/lib/stats";
 import { isAdminLogin } from "./accounts";
 import { listAttempts } from "./attempts";
@@ -12,7 +13,8 @@ export async function requireAdmin() {
   if (!(await currentStudent())?.admin) notFound();
 }
 
-export type StudentInfo = { id: string; login: string; admin: boolean; registeredAt: string };
+/** У гостя вместо логина время первого захода, оно же стоит датой регистрации. */
+export type StudentInfo = { id: string; login: string; admin: boolean; guest: boolean; registeredAt: string };
 
 export type StudentRow = StudentInfo & {
   lastAt?: string;
@@ -23,12 +25,25 @@ export type StudentRow = StudentInfo & {
   subjects: { id: SubjectId; variants: number }[];
 };
 
-const infoOf = (row: Record<string, unknown>): StudentInfo => ({
-  id: String(row.id),
-  login: String(row.login),
-  admin: isAdminLogin(String(row.login)),
-  registeredAt: String(row.registered_at),
-});
+function infoOf(row: Record<string, unknown>): StudentInfo {
+  const id = String(row.id);
+  if (row.login === null) return { id, login: `Гость, ${formatMoment(String(row.created_at))}`, admin: false, guest: true, registeredAt: String(row.created_at) };
+  return { id, login: String(row.login), admin: isAdminLogin(String(row.login)), guest: false, registeredAt: String(row.registered_at) };
+}
+
+function rowOf(row: Record<string, unknown>): StudentRow {
+  const info = infoOf(row);
+  const attempts = listAttempts(info.id);
+  const subjects = [...new Set(attempts.map(({ subject }) => subject))];
+  return {
+    ...info,
+    lastAt: attempts.at(-1)?.finishedAt,
+    attempts: attempts.length,
+    started: Number(row.started),
+    right: attempts.length > 0 ? rightShare(attempts) : undefined,
+    subjects: subjects.map((id) => ({ id, variants: countVariants(attempts.filter(({ subject }) => subject === id)) })),
+  };
+}
 
 /** Все, кто зарегистрировался, сначала новые. */
 export function listStudents(): StudentRow[] {
@@ -38,23 +53,26 @@ export function listStudents(): StudentRow[] {
        FROM students WHERE login_key IS NOT NULL ORDER BY registered_at DESC`,
     )
     .all()
-    .map((row) => {
-      const info = infoOf(row);
-      const attempts = listAttempts(info.id);
-      const subjects = [...new Set(attempts.map(({ subject }) => subject))];
-      return {
-        ...info,
-        lastAt: attempts.at(-1)?.finishedAt,
-        attempts: attempts.length,
-        started: Number(row.started),
-        right: attempts.length > 0 ? rightShare(attempts) : undefined,
-        subjects: subjects.map((id) => ({ id, variants: countVariants(attempts.filter(({ subject }) => subject === id)) })),
-      };
-    });
+    .map(rowOf);
+}
+
+const SHOWN_GUESTS = 200;
+
+/** Гости, которые закончили хотя бы один вариант. Считаем всех, в списке последние. */
+export function listGuests(): { count: number; attempts: number; latest: StudentRow[] } {
+  const total = db().prepare("SELECT COUNT(DISTINCT student_id) AS count, COUNT(*) AS attempts FROM attempts JOIN students ON students.id = student_id WHERE login_key IS NULL").get();
+  const latest = db()
+    .prepare(
+      `SELECT students.id, login, created_at, 0 AS started FROM students JOIN attempts ON student_id = students.id
+       WHERE login_key IS NULL GROUP BY students.id ORDER BY MAX(finished_at) DESC LIMIT ?`,
+    )
+    .all(SHOWN_GUESTS)
+    .map(rowOf);
+  return { count: Number(total?.count), attempts: Number(total?.attempts), latest };
 }
 
 export function findStudentInfo(id: string): StudentInfo | undefined {
-  const row = db().prepare("SELECT id, login, registered_at FROM students WHERE id = ? AND login_key IS NOT NULL").get(id);
+  const row = db().prepare("SELECT id, login, registered_at, created_at FROM students WHERE id = ?").get(id);
   return row && infoOf(row);
 }
 

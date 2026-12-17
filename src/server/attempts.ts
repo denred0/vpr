@@ -20,6 +20,21 @@ export function addAttempt(student: string, { subject, variant, mode, finishedAt
     .run(student, subject, variant, mode, finishedAt, seconds, JSON.stringify(results));
 }
 
+// Гостем можно назваться сколько угодно раз, поэтому объём ограничен: базу не забить мусором.
+const GUEST_LIMIT = 100;
+const DAILY_GUEST_LIMIT = 1000;
+
+/** false — предел исчерпан, результат не сохранён. */
+export function addGuestAttempt(guest: string, attempt: Attempt): boolean {
+  const { own } = db().prepare("SELECT COUNT(*) AS own FROM attempts WHERE student_id = ?").get(guest) as { own: number };
+  const { recent } = db()
+    .prepare("SELECT COUNT(*) AS recent FROM attempts JOIN students ON students.id = student_id WHERE login_key IS NULL AND created_at > ?")
+    .get(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()) as { recent: number };
+  if (own >= GUEST_LIMIT || recent >= DAILY_GUEST_LIMIT) return false;
+  addAttempt(guest, attempt);
+  return true;
+}
+
 /** Больше ни в одно поле не помещается. */
 const LONGEST_TEXT = 1200;
 const WEEK = 7 * 24 * 60 * 60;
