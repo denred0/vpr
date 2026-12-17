@@ -1,0 +1,88 @@
+.page {
+  display: grid;
+  gap: 28px;
+  padding-block: 40px 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.notice {
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: #fdf1d6;
+}
+
+/* Появляется с задержкой, чтобы не мелькать, когда всё загрузилось сразу. */
+.loading {
+  animation: appear 0.2s 0.4s ease-out backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: clamp(24px, 5vw, 56px);
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: var(--checked);
+  font-size: 1.25rem;
+}
+
+.empty p {
+  max-width: 44ch;
+}
+
+.stats {
+  display: grid;
+  gap: 56px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--edge);
+  border-radius: 4px 12px 4px 4px;
+  background: var(--paper);
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, scale 0.15s ease-out;
+}
+
+.tabs button:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .tabs button:hover {
+    border-color: var(--ink);
+  }
+}
+
+.tabs [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .stats {
+    gap: 44px;
+  }
+}

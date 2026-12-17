@@ -1,0 +1,70 @@
+.hero {
+  position: relative;
+  border-bottom: 2px solid var(--line);
+  background: var(--checked);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px;
+}
+
+.heroText {
+  align-self: center;
+  padding-block: 64px;
+}
+
+.heroText p {
+  max-width: 34ch;
+  margin-top: 22px;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+.bird {
+  justify-self: end;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  /* Под книгами остаётся клетка, чтобы они не сливались с чертой. */
+  margin-block: 32px var(--cell);
+}
+
+@media (max-width: 800px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .heroText {
+    padding-block: 36px 28px;
+  }
+
+  .heroText p {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+
+  .bird {
+    width: min(62%, 300px);
+    margin-top: 0;
+  }
+}
+
+/* Галка с книгами мягко опускается на лист. */
+@keyframes land {
+  from {
+    transform: translateY(-22px) rotate(-2deg);
+  }
+
+  65% {
+    transform: translateY(4px) rotate(0.6deg);
+  }
+}
+
+.bird {
+  transform-origin: 60% 100%;
+  animation: land 0.7s var(--ease);
+}

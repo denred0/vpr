@@ -1,0 +1,57 @@
+.clock {
+  --left: var(--blue);
+  position: sticky;
+  top: 24px;
+  width: var(--clock, 76px);
+}
+
+.clock[data-stage="soon"] {
+  --left: var(--mustard);
+}
+
+.clock[data-stage="last"] {
+  --left: var(--brick);
+}
+
+.clock svg {
+  display: block;
+  width: 100%;
+}
+
+.track,
+.left {
+  fill: none;
+  stroke-width: 9;
+}
+
+.track {
+  fill: #fff;
+  stroke: var(--grid);
+}
+
+/* Начинаем сверху: прошедшее время открывает светлую границу по часовой стрелке. */
+.left {
+  stroke: var(--left);
+  transition: stroke 0.4s ease-out;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.clock text {
+  dominant-baseline: middle;
+  fill: var(--ink);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.clock[data-stage="last"] text {
+  fill: var(--brick);
+}
+
+@media (max-width: 560px) {
+  .clock {
+    width: 64px;
+  }
+}

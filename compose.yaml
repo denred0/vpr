@@ -1,0 +1,16 @@
+name: galochka
+
+services:
+  web:
+    build: .
+    image: galochka-web
+    init: true
+    restart: unless-stopped
+    # Открыт только на этом компьютере. На сервере снаружи его открывает nginx по HTTPS, см. DEPLOY.md.
+    ports: ["127.0.0.1:8020:3000"]
+    env_file: [{ path: .env, required: false }]
+    environment:
+      TZ: Europe/Moscow
+    volumes: ["./storage:/app/storage"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]

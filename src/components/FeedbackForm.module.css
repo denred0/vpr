@@ -1,0 +1,43 @@
+.text {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  resize: vertical;
+}
+
+.text[aria-invalid="true"] {
+  border-color: var(--brick);
+}
+
+/* Приманка для рекламных программ, людям она не видна. */
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.again {
+  justify-self: start;
+}
+
+.back {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions > button {
+  flex: 1 1 140px;
+}

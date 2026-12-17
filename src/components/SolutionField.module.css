@@ -1,0 +1,140 @@
+.block {
+  display: grid;
+  gap: 8px 20px;
+}
+
+/* Подпись справа от поля, как пометка на полях тетради. */
+@media (min-width: 701px) {
+  .block[data-locked="false"] {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .block[data-locked="false"] .head,
+  .keys {
+    grid-column: 1 / -1;
+  }
+
+  .hint {
+    grid-area: 2 / 2;
+    align-self: center;
+    padding-left: 16px;
+    border-left: 3px solid var(--brick);
+  }
+}
+
+.hint strong {
+  white-space: nowrap;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.head label {
+  font-weight: 600;
+}
+
+.paper {
+  flex: none;
+  width: 26px;
+}
+
+/* Тетрадная клетка: строка текста занимает ровно одну клетку. */
+.field {
+  --cell: 30px;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--cell) * 3 + 4px);
+  padding: 0 calc(var(--cell) / 2);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background-color: #fff;
+  background-image:
+    linear-gradient(#d3e2f1 1px, transparent 1px),
+    linear-gradient(90deg, #d3e2f1 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: var(--cell) var(--cell);
+  background-attachment: local;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1875rem;
+  line-height: var(--cell);
+  resize: vertical;
+  field-sizing: content;
+}
+
+.field::placeholder {
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  opacity: 1;
+}
+
+.field:read-only {
+  resize: none;
+}
+
+.keys {
+  display: flex;
+  gap: 6px;
+}
+
+.keys button {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #9db0c9;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color 0.15s ease-out, scale 0.15s ease-out;
+}
+
+.keys button:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .keys button:hover {
+    border-color: var(--ink);
+  }
+}
+
+.verdict {
+  display: grid;
+  gap: 10px;
+  max-width: 64ch;
+  padding: 14px 18px;
+  border-left: 6px solid var(--mustard);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.verdict[data-status="full"] {
+  border-color: var(--green);
+}
+
+.verdict[data-status="slip"],
+.verdict[data-status="wrong"] {
+  border-color: var(--brick);
+}
+
+.verdict li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 1.1875rem;
+}
+
+.mistake {
+  color: var(--brick);
+}
+
+@media (max-width: 560px) {
+  .keys button {
+    flex: 1;
+  }
+}

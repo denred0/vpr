@@ -1,0 +1,57 @@
+.word {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: fit-content;
+  padding-top: 22px;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.word > span {
+  position: relative;
+  padding: 2px 2px 4px;
+  border: 2px solid transparent;
+}
+
+.word > [data-morpheme="ending"] {
+  border-color: var(--ink);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.word svg {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+}
+
+.word path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.word[data-empty] {
+  gap: 10px;
+}
+
+.word[data-empty] > span {
+  width: 64px;
+  height: 40px;
+}
+
+.word[data-empty] > [data-morpheme="suffix"],
+.word[data-empty] > [data-morpheme="ending"] {
+  width: 44px;
+}
+
+.word[data-empty] > :not([data-morpheme="ending"]) {
+  border-bottom-color: var(--edge);
+}

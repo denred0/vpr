@@ -1,0 +1,200 @@
+.scores {
+  display: grid;
+  max-width: 614px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+}
+
+.scores:has(> :nth-child(3)) {
+  max-width: none;
+}
+
+.score {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.score p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.score p:first-child {
+  align-items: baseline;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.score p:first-child span {
+  font-size: 1rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.score p + p {
+  color: var(--ink-soft);
+}
+
+.score[data-missed] p + p {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.score b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.cells {
+  display: flex;
+  gap: 4px;
+}
+
+.cells i {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #9db0c9;
+  border-radius: 4px;
+}
+
+.cells i[data-full="true"] {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.dictation {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px 32px;
+  margin-top: 8px;
+}
+
+/* Текст набран шрифтом книги, чтобы не сливался с пояснениями. */
+.page {
+  padding: clamp(18px, 2.4vw, 28px) clamp(16px, 2.6vw, 32px);
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+  font-family: var(--font-display), serif;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+
+.page p:first-child {
+  margin-bottom: 10px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.tricky > p:first-child {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.tricky > p + p {
+  color: var(--ink-soft);
+}
+
+.tricky dl {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.tricky dt {
+  font-weight: 600;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 2px;
+  font-family: var(--font-display), serif;
+  font-size: 1.1875rem;
+}
+
+@media (max-width: 800px) {
+  .dictation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 350px) {
+  .score {
+    padding-inline: 12px;
+  }
+
+  .cells i {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.mistakes del {
+  color: var(--brick);
+  text-decoration-thickness: 2px;
+}
+
+.mistakes ins {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Образец лежит отдельным листом и набран шрифтом книги: это чужой ответ, а не пояснение. */
+.sample {
+  max-width: 72ch;
+  margin: 6px 0;
+  padding: 14px 18px 18px;
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+}
+
+.sample p:first-child {
+  margin-bottom: 4px;
+  color: var(--ink-soft);
+}
+
+.sample p + p {
+  font-family: var(--font-display), serif;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.label {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.stress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 1.375rem;
+}
+
+.stress li[data-right="false"] {
+  color: var(--brick);
+  font-weight: 600;
+}
+
+.mistakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 1.125rem;
+}

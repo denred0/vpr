@@ -1,0 +1,133 @@
+.book {
+  --cover: var(--slate);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 900px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.paper,
+.cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 12px 12px 3px;
+}
+
+.paper {
+  inset: 4px -5px -4px 4px;
+  border: 1px solid #b7c6d9;
+  background-color: #fff;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10% 9% 9% 15%;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 7%, transparent 7%) var(--cover);
+  transform-origin: left center;
+  transition: transform 0.35s var(--ease);
+}
+
+.open:focus-visible .cover,
+.open:active .cover {
+  transform: rotateY(-24deg);
+}
+
+@media (hover: hover) {
+  .open:hover .cover {
+    transform: rotateY(-24deg);
+  }
+}
+
+.picture {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.label {
+  display: block;
+  margin-top: 10%;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  min-height: 2.2em;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.status {
+  display: block;
+  margin-top: 4px;
+  border-top: 1px solid var(--grid);
+  padding-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.book[data-subject="matematika"] {
+  --cover: var(--blue);
+}
+
+.book[data-subject="matematika"] .paper {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.book[data-subject="russkiy"] {
+  --cover: var(--green);
+}
+
+.book[data-subject="okruzhayushchiy-mir"] {
+  --cover: var(--mustard);
+}
+
+.book[data-subject="chtenie"] {
+  --cover: var(--brick);
+}
+
+@media (max-width: 1100px) {
+  .name {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .cover {
+    padding-inline: 13% 6%;
+  }
+
+  .label {
+    padding-inline: 8px;
+  }
+
+  .name {
+    font-size: 0.9375rem;
+  }
+}
+
+/* «Литературное» иначе не помещается на обложке. */
+@media (max-width: 350px) {
+  .label {
+    padding-inline: 6px;
+  }
+
+  .name {
+    font-size: 0.8125rem;
+  }
+}

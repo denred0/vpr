@@ -1,0 +1,25 @@
+# Ключ Cloud.ru и пароль админа. Образец для заполнения: .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# База с учениками, их результатами и отзывами, и её копии
+/storage/
+*.db
+*.db-*
+
+# Библиотеки и сборка
+node_modules/
+/.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Настройки редакторов и системы
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

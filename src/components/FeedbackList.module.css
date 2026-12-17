@@ -1,0 +1,47 @@
+.list {
+  display: grid;
+  gap: 16px;
+}
+
+.item {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 18px 22px;
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  color: var(--ink-soft);
+}
+
+.about a {
+  overflow-wrap: anywhere;
+}
+
+/* Переносы строк человека сохраняем, длинные адреса не дают странице вылезти за край. */
+.text {
+  max-width: 75ch;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.done summary {
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.done .list {
+  margin-top: 12px;
+}
+
+.error {
+  color: var(--brick);
+  font-weight: 600;
+}

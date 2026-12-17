@@ -1,0 +1,71 @@
+.board {
+  /* На телефоне узор занимает всю ширину листа, чтобы в клетку было легко попасть. */
+  --cell-size: min(46px, (100vw - 84px) / var(--across));
+  display: flex;
+  width: fit-content;
+}
+
+.board[data-axis="horizontal"] {
+  flex-direction: column;
+}
+
+.half {
+  display: grid;
+  border: 1px solid #9db9d6;
+}
+
+.half > * {
+  display: grid;
+  place-items: center;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  padding: 0;
+  border: 1px solid #9db9d6;
+  border-radius: 0;
+  background: #fff;
+}
+
+.half > [data-painted="true"] {
+  background: var(--blue);
+}
+
+/* Красная ось симметрии между половинами. */
+.board[data-axis="vertical"] .half:last-child {
+  border-left: 4px solid var(--brick);
+}
+
+.board[data-axis="horizontal"] .half:last-child {
+  border-top: 4px solid var(--brick);
+}
+
+.half > button {
+  transition: background-color 0.12s ease-out;
+}
+
+@media (hover: hover) {
+  .half > button:hover:enabled {
+    box-shadow: inset 0 0 0 3px var(--mustard);
+  }
+}
+
+.half > button:focus-visible {
+  z-index: 1;
+  outline-offset: 0;
+}
+
+.half > button:disabled {
+  cursor: default;
+}
+
+.half > [data-state="extra"] {
+  background: var(--brick);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.half > [data-state="missed"] {
+  border: 3px dashed var(--green);
+  background: var(--green-wash);
+}

@@ -1,0 +1,19 @@
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding-block: 48px;
+}
+
+.text {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.bird {
+  width: clamp(180px, 34vw, 380px);
+  height: auto;
+}

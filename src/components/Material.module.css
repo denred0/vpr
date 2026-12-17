@@ -1,0 +1,32 @@
+.material {
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+}
+
+.material :is(h2, h3) {
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 26px) clamp(18px, 4vw, 40px) 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.body {
+  padding: 0 clamp(18px, 4vw, 40px) 20px;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.body b {
+  margin-right: 3px;
+  color: var(--blue);
+  font-size: 0.75em;
+  vertical-align: 0.4em;
+}
+
+.written {
+  white-space: pre-line;
+}

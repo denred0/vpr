@@ -1,0 +1,41 @@
+.nav {
+  display: flex;
+  gap: 28px;
+  border-bottom: 2px solid var(--line);
+}
+
+.nav a {
+  margin-bottom: -2px;
+  padding: 10px 0;
+  border-bottom: 4px solid transparent;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav a[aria-current] {
+  border-color: var(--mustard);
+  color: var(--ink);
+}
+
+.count {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: 6px;
+  padding: 0 0.45em;
+  border-radius: 99px;
+  background: var(--mustard);
+  color: var(--ink);
+  font-size: 0.875em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--ink);
+  }
+}

@@ -1,0 +1,423 @@
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-top: 16px;
+}
+
+.parts > div + div {
+  padding-left: 22px;
+  border-left: 2px solid var(--edge);
+}
+
+.parts p {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.strip button {
+  min-width: 44px;
+  padding: 0 6px;
+  height: 44px;
+  border: 2px solid #9db0c9;
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 600;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, color 0.2s ease-out, scale 0.15s ease-out;
+}
+
+.strip button:active {
+  scale: 0.96;
+}
+
+.strip button[data-mark="filled"] {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+}
+
+.strip button[data-mark="right"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.strip button[data-mark="partial"] {
+  border-color: var(--amber);
+  background: var(--mustard-wash);
+}
+
+.strip button[data-mark="wrong"] {
+  border-color: var(--brick);
+  background: var(--brick-wash);
+  color: var(--brick);
+}
+
+.strip button[data-mark="missed"] {
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+
+.strip button[aria-current] {
+  border-color: var(--ink);
+  box-shadow: inset 0 -5px 0 var(--mustard);
+}
+
+/* Текст на всю ширину, задание под ним. */
+.desk {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.desk > .sheet {
+  margin-top: 0;
+}
+
+.desk > * {
+  min-width: 0;
+}
+
+.sheet {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+}
+
+.task,
+.respond {
+  --pad: clamp(18px, 4vw, 40px);
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 2.6vw, 24px) var(--pad);
+}
+
+.task > *,
+.respond > * {
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title p {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+/* Полоса ответа: после проверки окрашивается в цвет результата. */
+.respond {
+  gap: 14px;
+  padding-block: 16px 20px;
+  border-top: 2px solid var(--line);
+  background: var(--blue-wash);
+  transition: background-color 0.2s ease-out;
+}
+
+.respond[data-result="right"] {
+  background: var(--green-wash);
+}
+
+.respond[data-result="partial"] {
+  background: var(--mustard-wash);
+}
+
+.respond[data-result="wrong"] {
+  background: var(--brick-wash);
+}
+
+.respond > div:empty {
+  display: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.row :global(.button) {
+  min-width: 160px;
+  min-height: 56px;
+}
+
+.clear {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.demand {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.title :is(h1, h3) {
+  font-size: 1.625rem;
+}
+
+.title :is(h1, h3):focus {
+  outline: none;
+}
+
+.text {
+  max-width: 60ch;
+  font-size: 1.25rem;
+}
+
+/* Отступ от задания меньше обычного: подсказка к нему и относится. */
+.hint {
+  margin-top: -10px;
+}
+
+.hint summary {
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--blue);
+  font-weight: 600;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.hint summary::-webkit-details-marker {
+  display: none;
+}
+
+.hint > p {
+  max-width: 66ch;
+}
+
+.quote {
+  max-width: 60ch;
+  padding: 10px 16px;
+  border-left: 4px solid var(--mustard);
+  background: var(--blue-wash);
+  font-size: 1.25rem;
+}
+
+.answer,
+.answer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.answer input {
+  width: 8.5em;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.375rem;
+}
+
+.answer input:read-only {
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.answer .short {
+  width: 4.2em;
+}
+
+.answer .word {
+  width: 12em;
+  min-width: 0;
+}
+
+.options {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.options legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 2px solid #b5c4d8;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.options label:has(:checked) {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.options:disabled label {
+  cursor: default;
+}
+
+.options:disabled label:has(:checked) {
+  border-color: var(--brick);
+  box-shadow: inset 0 0 0 1px var(--brick);
+}
+
+.options:disabled label[data-answer] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.options label:has(:focus-visible) {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+.options input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+  outline: none;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+/* Галочка рисуется, как ручкой учителя. */
+.verdict svg {
+  flex: none;
+  width: 28px;
+}
+
+.verdict path {
+  stroke-dasharray: 1;
+  animation: draw 0.35s 0.1s ease-out backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.respond[data-result="wrong"] .verdict {
+  color: var(--brick);
+}
+
+.respond:is([data-result="empty"], [data-result="unchecked"], [data-result="partial"]) .verdict {
+  color: var(--ink);
+}
+
+.feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  animation: appear 0.25s var(--ease);
+}
+
+.ours {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  line-height: 1.1;
+  font-size: 1.1875rem;
+}
+
+.feedback > p {
+  max-width: 64ch;
+}
+
+/* Части друг под другом: черта между ними не нужна. */
+@media (max-width: 880px) {
+  .parts > div {
+    flex: 1 0 100%;
+  }
+
+  .parts > div + div {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+
+  .strip button {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .row :global(.button) {
+    flex-basis: 100%;
+  }
+
+  .buttons :global(.button) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .answer {
+    flex-wrap: wrap;
+  }
+
+  .answer,
+  .answer label {
+    gap: 8px;
+  }
+
+  .answer .short {
+    width: 3.4em;
+  }
+}
+
+@media (max-width: 350px) {
+  .task,
+  .respond {
+    --pad: 12px;
+  }
+}

@@ -1,0 +1,50 @@
+.page {
+  min-height: 100%;
+  border-top: 2px solid var(--line);
+  background: var(--checked);
+}
+
+.sheet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 6vw, 72px);
+  max-width: 900px;
+  margin: clamp(20px, 5vh, 56px) auto;
+  padding: clamp(20px, 4vw, 48px);
+  border: 2px solid var(--edge);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+}
+
+.text {
+  display: grid;
+  flex: 1 1 0;
+  gap: 18px;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.text h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+.text > p {
+  font-size: 1.125rem;
+}
+
+.sheet img {
+  flex: none;
+  width: clamp(160px, 26vw, 300px);
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .sheet img {
+    display: none;
+  }
+
+  .text {
+    max-width: none;
+  }
+}

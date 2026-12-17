@@ -1,0 +1,33 @@
+.row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* Белая подложка, чтобы клетка страницы не мешала читать. */
+.open {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: scale 0.15s ease-out;
+}
+
+.open:active {
+  scale: 0.96;
+}
+
+.title {
+  margin-bottom: 16px;
+}
+
+@media (hover: hover) {
+  .open:hover {
+    color: var(--ink);
+  }
+}

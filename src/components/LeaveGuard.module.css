@@ -1,0 +1,59 @@
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(35 42 77 / 0.55);
+}
+
+.dialog,
+.dialog::backdrop {
+  opacity: 0;
+  transition: opacity 0.15s ease-out, scale 0.2s var(--ease), overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+}
+
+.dialog {
+  scale: 0.96;
+}
+
+.dialog[open],
+.dialog[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+
+  .dialog[open] {
+    scale: 0.96;
+  }
+}
+
+.dialog h2 {
+  font-size: 1.625rem;
+}
+
+.dialog p {
+  margin-top: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.actions :global(.button) {
+  flex: 1 1 140px;
+}

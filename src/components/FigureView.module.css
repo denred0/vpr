@@ -1,0 +1,119 @@
+.svg {
+  display: block;
+  width: min(100%, 340px);
+  max-height: 260px;
+  background: #fff;
+}
+
+.bars {
+  width: min(100%, 440px);
+  max-height: none;
+}
+
+.bars text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 9px 16px;
+  border: 1.5px solid var(--ink);
+  text-align: center;
+}
+
+.table th {
+  font-weight: 600;
+}
+
+.table thead th {
+  background: var(--blue-wash);
+}
+
+@media (max-width: 560px) {
+  .table th,
+  .table td {
+    padding: 8px 5px;
+    font-size: 0.875rem;
+  }
+}
+
+/* Самые узкие телефоны: таблица помещается целиком, листать её вбок не нужно. */
+@media (max-width: 350px) {
+  .table th,
+  .table td {
+    padding-inline: 2px;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.prices li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-bottom: 6px solid #b98a4a;
+  background: var(--blue-wash);
+  text-align: center;
+}
+
+.prices svg {
+  width: 64px;
+  max-width: 100%;
+}
+
+.prices strong {
+  padding: 2px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: #fff;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .prices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* Картинка слева, название и цена справа: так рисунок вдвое ниже. */
+  .prices li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 8px;
+    padding: 4px 6px;
+    border-bottom-width: 4px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .prices li > * {
+    justify-self: start;
+  }
+
+  .prices svg {
+    grid-row: span 2;
+    width: 44px;
+  }
+
+  .prices strong {
+    padding-block: 0;
+  }
+}
