@@ -1,13 +1,14 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { findVariant, needsModel, numbered, type Review } from "@/data/variants";
+import { findVariant, needsModel, questionText, type Review } from "@/data/variants";
 import { askModel } from "./cloudru";
+import { findRegion } from "@/lib/world";
 import { db } from "./db";
 import { grade, LONGEST, rulesVersion, type FreeTask } from "./grading";
 
 /** Потолок трат на модель за день на весь сайт. */
 const dailyRubles = Number(process.env.CLOUDRU_DAILY_RUBLES || 50);
-/** В варианте таких заданий шесть: этого хватит на десять вариантов за день. */
+/** В варианте таких заданий не больше шести: этого хватит на десять вариантов за день. */
 const dailyRequests = 60;
 
 export type Question = { task: FreeTask; answer: string };
@@ -15,12 +16,15 @@ export type Question = { task: FreeTask; answer: string };
 /** Текст и задание берём из своего варианта: из браузера приходит только ответ. */
 export function parseQuestion(body: unknown): Question | undefined {
   if (typeof body !== "object" || body === null) return;
-  const { subject, variant: number, task: id, answer } = body as Record<string, unknown>;
+  const { subject, variant: number, task: id, answer, region } = body as Record<string, unknown>;
   if (typeof subject !== "string" || typeof number !== "number" || typeof answer !== "string") return;
   const variant = findVariant(subject, number);
   const task = variant?.tasks.find((item) => item.id === id);
   if (!variant || !task || !("free" in task) || !task.free || !needsModel(task, answer)) return;
-  return { task: { text: numbered(variant.reading?.sentences ?? []), ...task.free }, answer: answer.trim().slice(0, LONGEST) };
+  const text = questionText(variant, task);
+  // Регион пишет сам ученик, поэтому модель получает только название из нашего списка.
+  const place = task.kind === "free" && task.free.kind === "monuments" && typeof region === "string" ? findRegion(region.slice(0, 100)) : undefined;
+  return { task: { text, ...task.free, ...(place && { region: place }) }, answer: answer.trim().slice(0, LONGEST) };
 }
 
 /** Готовая оценка такого же ответа. Она бесплатная и ученика не требует. */

@@ -196,6 +196,196 @@ const drawings: Record<string, React.ReactNode> = {
       <path d="M23 12h5.5v11H26v4l-5-4h-7" />
     </>
   ),
+  "Погода": (
+    <>
+      <circle cx="20.5" cy="11" r="6" fill={mustard} />
+      <path d="M20.5 1.5v1M30 11h-1M27.5 4l-.7.7" />
+      <path d="M9 24.5a6 6 0 0 1 .4-12 8 8 0 0 1 14.8 2.5 5 5 0 0 1-.7 9.5z" fill={white} />
+      <path d="M10.5 28.5v1M16.5 28.5v1M22.5 28.5v1" />
+    </>
+  ),
+  "Материки и природные зоны": (
+    <>
+      <circle cx="16" cy="16" r="12.5" fill={sky} />
+      <path d="M8 6.5c4-.5 8 1 7.5 4.5s-5 2.5-5 6-4 1.5-6.5-2M20 14.5c3-2 6-1.5 8.5 0-.5 6-3.5 10-8 12-2-3 .5-4.5 0-7s-2.5-3.5-.5-5z" fill={leaf} />
+    </>
+  ),
+  "Цепи питания": (
+    <>
+      <path d="M4 19C3 11 8 6 15 6c0 8-4 13-11 13zM4 19l5.5-6.5" fill={leaf} />
+      <path d="M11 23.5c3-5 9-5 12.5-1.5l4.5-3v9.5l-4.5-3c-3.5 3-9.5 3-12.5-2z" fill={sky} />
+      <path d="M20 7.5c3.5 0 5.5 1.5 5.5 5.5M22.5 10.5l3 3 3-3" />
+    </>
+  ),
+  "Организм человека": (
+    <>
+      <circle cx="16" cy="7.5" r="4.5" fill={white} />
+      <path d="M8 28.5V19a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v9.5z" fill={white} />
+      <path d="M16 25.5c-3-2-4.5-3.5-4.5-5.2 0-2.6 3.3-3.2 4.5-1 1.2-2.2 4.5-1.6 4.5 1 0 1.7-1.5 3.2-4.5 5.2z" fill="var(--brick)" stroke="none" />
+    </>
+  ),
+  "Знаки и правила": (
+    <>
+      <path d="M16 3.5 29.5 27h-27z" fill={mustard} />
+      <path d="M16 12v7M16 23v.1" />
+    </>
+  ),
+  "Опыты": (
+    <>
+      <path d="M12.5 4v8L5 25.5A2 2 0 0 0 6.8 28.5h18.4a2 2 0 0 0 1.8-3L19.5 12V4" fill={white} />
+      <path d="M9 19h14l4 6.5a2 2 0 0 1-1.8 3H6.8a2 2 0 0 1-1.8-3z" fill={leaf} />
+      <path d="M10.5 4h11M14 23.5v.1M18.5 24.5v.1" />
+    </>
+  ),
+  "Экономика и профессии": (
+    <>
+      <path d="M5 20.5a11 11 0 0 1 22 0z" fill={mustard} />
+      <path d="M13 10V7h6v3M2.5 20.5h27v5h-27zM11 20v-5M21 20v-5" />
+    </>
+  ),
+  "История России": (
+    <>
+      <path d="M6.5 28.5V13l3-3 3 3v4h7v-4l3-3 3 3v15.5z" fill={white} />
+      <path d="M13 28.5V24a3 3 0 0 1 6 0v4.5" fill={mustard} />
+      <path d="M9.5 10V4h5l-1.5 2 1.5 2h-5M3.5 28.5h25" />
+    </>
+  ),
+  "Родной край": (
+    <>
+      <path d="M3.5 9 12 5.5l8 3.5 8.5-3.5V24L20 27.5 12 24l-8.5 3.5z" fill={leaf} />
+      <path d="M16 22c-4-4.5-5.5-7-5.5-9.5a5.5 5.5 0 0 1 11 0C21.5 15 20 17.5 16 22z" fill={white} />
+      <path d="M16 12.5v.1" />
+    </>
+  ),
+  // Литературное чтение
+  "Виды сказок и жанры фольклора": (
+    <>
+      <path d="M7 13h18v10H7z" fill={mustard} />
+      <path d="M4.5 13.5 16 4l11.5 9.5z" fill="var(--brick)" />
+      <path d="M13 16h6v4h-6z" fill={white} strokeWidth="2" />
+      <path d="M12 23v3.5l-2.5 2M12 26.5l2.5 2M20 23v3.5l-2.5 2M20 26.5l2.5 2" strokeWidth="2" />
+    </>
+  ),
+  "Литературные жанры": (
+    <>
+      <path d="M4 21h24v6.5H4z" fill={sky} />
+      <path d="M6.5 14.5h20V21h-20z" fill={mustard} />
+      <path d="M5 8h21v6.5H5z" fill={leaf} />
+      <path d="M24 21v6.5M10 14.5V21M21.5 8v6.5" strokeWidth="2" />
+    </>
+  ),
+  "Рассуждение о жанре": (
+    <>
+      <path d="M16 6.5v21M10 28h12M6 9h20M6 9l-3.5 9M6 9l3.5 9M26 9l-3.5 9M26 9l3.5 9" strokeWidth="2" />
+      <path d="M2.5 18h7a3.5 3.5 0 0 1-7 0z" fill={mustard} />
+      <path d="M22.5 18h7a3.5 3.5 0 0 1-7 0z" fill={sky} />
+      <circle cx="16" cy="5" r="2" fill={white} strokeWidth="2" />
+    </>
+  ),
+  "Книги в библиотеке": (
+    <>
+      <path d="M5 8h5v19.5H5z" fill={sky} />
+      <path d="M10 5h5v22.5h-5z" fill={mustard} />
+      <path d="M15 10h5v17.5h-5z" fill={white} />
+      <path d="M21 27.5h5l3.8-14.9-4.8-1.3z" fill={leaf} />
+      <path d="M3 27.5h26" />
+    </>
+  ),
+  "Виды текстов": (
+    <>
+      <path d="M10 3.5h17v21H10z" fill={leaf} />
+      <path d="M5 8h17v20.5H5z" fill={white} />
+      <path d="M9 14h9M9 18.5h9M9 23h5.5" strokeWidth="2" />
+    </>
+  ),
+  "Писатели и поэты": (
+    <>
+      <path d="M13 18c1-8 7-14 15.5-14.5C28 12 22 17 13 18z" fill={white} />
+      <path d="M13 18 24 7.5" strokeWidth="2" />
+      <path d="M10 16.5h6V20h-6z" fill={white} />
+      <path d="M6.5 20h13v8.5h-13z" fill={sky} />
+    </>
+  ),
+  "Средства выразительности": (
+    <>
+      <path d="M16 4C8.5 4 3.5 9 3.5 15.5S8.5 28 15 28c2.5 0 3-1.7 2-3.3-1-1.7 0-3.7 2.2-3.7H23c3.5 0 5.5-2.5 5.5-6C28.5 8.8 23 4 16 4z" fill={white} />
+      <circle cx="10" cy="11.5" r="2.3" fill={mustard} strokeWidth="2" />
+      <circle cx="16.5" cy="9" r="2.3" fill={sky} strokeWidth="2" />
+      <circle cx="22.5" cy="11.5" r="2.3" fill={leaf} strokeWidth="2" />
+      <circle cx="9" cy="18.5" r="2.3" fill="#e08a75" strokeWidth="2" />
+    </>
+  ),
+  "Верные и неверные утверждения": (
+    <>
+      <rect x="3" y="6" width="12" height="20" rx="2" fill={leaf} />
+      <rect x="17" y="6" width="12" height="20" rx="2" fill={white} />
+      <path d="m5.5 16.5 3 3 4-6M20 12.5l6 7M26 12.5l-6 7" />
+    </>
+  ),
+  "Порядок событий": (
+    <>
+      <path d="M6 7.5h16a4.5 4.5 0 0 1 0 9H10a4.5 4.5 0 0 0 0 9h16" strokeWidth="2" strokeDasharray="3 3" />
+      <circle cx="6" cy="7.5" r="3.25" fill={mustard} />
+      <circle cx="16" cy="16.5" r="3.25" fill={white} />
+      <circle cx="26" cy="25.5" r="3.25" fill={leaf} />
+    </>
+  ),
+  "Вопрос по тексту": (
+    <>
+      <path d="M4 3.5h18v25H4z" fill={white} />
+      <path d="M8 9.5h10M8 14h10M8 18.5h5" strokeWidth="2" />
+      <circle cx="23" cy="22" r="6.5" fill={mustard} />
+      <path d="M20.8 20.3c0-2.7 4.4-2.7 4.4-.2 0 1.6-2.2 1.6-2.2 3.3M23 25.7v.01" strokeWidth="2" />
+    </>
+  ),
+  "Содержание текста": (
+    <>
+      <path d="M3.5 4.5h7v7h-7zM3.5 20.5h7v7h-7z" fill={leaf} />
+      <path d="M3.5 12.5h7v7h-7z" fill={white} />
+      <path d="m5 8 1.5 1.5L9 6.5M5 24l1.5 1.5L9 22.5" strokeWidth="1.8" />
+      <path d="M14.5 8h14M14.5 16h14M14.5 24h14" />
+    </>
+  ),
+  "Рассуждение по тексту": (
+    <>
+      <path d="M9 19a5 5 0 0 1-1-9.8A6.5 6.5 0 0 1 19.5 6.5a5.5 5.5 0 0 1 7.5 6.2 4 4 0 0 1-2 6.3z" fill={sky} />
+      <path d="M12.5 13h.01M17 13h.01M21.5 13h.01" strokeWidth="3" />
+      <circle cx="8.5" cy="24" r="2.25" fill={white} strokeWidth="2" />
+      <circle cx="4.5" cy="28.5" r="1.25" fill={white} strokeWidth="2" />
+    </>
+  ),
+  // Английский язык
+  "Аудирование": (
+    <>
+      <path d="M6 19v-3a10 10 0 0 1 20 0v3" />
+      <rect x="3.5" y="17.5" width="7" height="10" rx="2.5" fill={mustard} />
+      <rect x="21.5" y="17.5" width="7" height="10" rx="2.5" fill={mustard} />
+    </>
+  ),
+  "Чтение": (
+    <>
+      <path d="M16 8.5C12.5 6 7.5 5.5 3.5 6.5v19c4-1 9-.5 12.5 2z" fill={sky} />
+      <path d="M16 8.5c3.5-2.5 8.5-3 12.5-2v19c-4-1-9-.5-12.5 2z" fill={white} />
+      <path d="M20 12.5h5M20 17h5M20 21.5h3" strokeWidth="2" />
+    </>
+  ),
+  "Грамматика": (
+    <>
+      <rect x="10.5" y="3.5" width="11" height="11" rx="1.5" fill={mustard} />
+      <rect x="3.5" y="17.5" width="11" height="11" rx="1.5" fill={leaf} />
+      <rect x="17.5" y="17.5" width="11" height="11" rx="1.5" fill={sky} />
+      <path d="m13.5 11.5 2.5-5.5 2.5 5.5M14.4 9.6h3.2M7.5 20.5v5h2.2a1.25 1.25 0 0 0 0-2.5H7.5h2a1.25 1.25 0 0 0 0-2.5zM25 21.3a2.6 2.6 0 1 0 0 3.4" strokeWidth="1.8" />
+    </>
+  ),
+  "Анкета": (
+    <>
+      <rect x="5.5" y="5.5" width="21" height="23" rx="2" fill={white} />
+      <path d="M12 3.5h8v4.5h-8z" fill={mustard} />
+      <rect x="16" y="11.5" width="7" height="4.5" rx="1" fill={sky} strokeWidth="2" />
+      <rect x="16" y="19.5" width="7" height="4.5" rx="1" fill={sky} strokeWidth="2" />
+      <path d="M9.5 13.75h3M9.5 21.75h3" strokeWidth="2" />
+    </>
+  ),
 };
 
 export function TopicIcon({ topic }: { topic: string }) {

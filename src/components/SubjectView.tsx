@@ -135,7 +135,7 @@ export function SubjectView({ subject, saved }: { subject: Subject; saved?: Reco
                   <TopicIcon topic={topic} />
                   <div>
                     <h3>{topic}</h3>
-                    <p>{labels.length > 1 ? "Задания" : "Задание"} {labels.join(" и ")}</p>
+                    <p>{labels.length > 1 ? "Задания" : "Задание"} {listOf(labels)}</p>
                   </div>
                 </li>
               ))}
@@ -180,4 +180,9 @@ function groupByTopic(tasks: Task[]): { topic: string; labels: string[] }[] {
 
 function capitalize(text: string): string {
   return text[0].toUpperCase() + text.slice(1);
+}
+
+/** «2.1, 2.2 и 2.3» */
+function listOf(labels: string[]): string {
+  return [labels.slice(0, -1).join(", "), labels.at(-1)].filter(Boolean).join(" и ");
 }

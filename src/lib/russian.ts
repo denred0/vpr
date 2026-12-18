@@ -148,11 +148,6 @@ export function isRussianAnswered(task: RussianTask, answer: string): boolean {
   return /[^\s;|]/.test(answer);
 }
 
-/** Заполнено всё, что нужно для проверки: у прилагательного ещё и число, род и падеж. */
-export function isComplete(kind: string, answer: string): boolean {
-  return kind !== "adjective" || [0, 1, 2, 3].every((index) => answer.split(";")[index]?.trim());
-}
-
 /** Баллы, для которых модель не нужна. */
 export function gradeRussian(task: RussianTask, answer: string): { points: number } {
   if (!isRussianAnswered(task, answer) || (isNotebook(task) && !isChecked(task, answer))) return { points: 0 };

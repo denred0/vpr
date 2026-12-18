@@ -1,9 +1,8 @@
-import Image from "next/image";
-import jackdaw from "@/images/jackdaw.webp";
+import Image, { type StaticImageData } from "next/image";
 import styles from "./AccountPage.module.css";
 
-/** Лист с птицей: регистрация, вход и приглашение на странице результатов. */
-export function AccountPage({ title, children }: { title: string; children: React.ReactNode }) {
+/** Лист с картинкой: регистрация, вход, отзыв и приглашение на странице результатов. */
+export function AccountPage({ title, picture, children }: { title: string; picture: StaticImageData; children: React.ReactNode }) {
   return (
     <div className={styles.page}>
       <div className="wrap">
@@ -12,7 +11,7 @@ export function AccountPage({ title, children }: { title: string; children: Reac
             <h1>{title}</h1>
             {children}
           </div>
-          <Image src={jackdaw} alt="" loading="eager" sizes="300px" />
+          <Image src={picture} alt="" loading="eager" sizes="300px" />
         </section>
       </div>
     </div>

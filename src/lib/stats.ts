@@ -108,16 +108,19 @@ export function outcomeOf({ correct, answered, points = 0, unchecked }: TaskResu
   return points > 0 ? "partial" : "wrong";
 }
 
+/** Тема посреди фразы: строчная только первая буква, «История России» остаётся с большой «Р». */
+export const topicInText = (topic: string) => topic.charAt(0).toLowerCase() + topic.slice(1);
+
 /** Строка на каждый номер задания, в ней исход каждой попытки. Темы одного номера могут меняться от варианта к варианту. */
 export function taskMap(attempts: Attempt[]): { label: string; topics: string; outcomes: (Outcome | undefined)[] }[] {
   const tasks = findVariant(attempts[0].subject, attempts[0].variant)?.tasks;
   const size = Math.max(...attempts.map((attempt) => attempt.results.length));
   return Array.from({ length: size }, (_, index) => {
     const results = attempts.map((attempt) => attempt.results.at(index));
-    const topics = [...new Set(results.flatMap((result) => result?.topic ?? []))].join(", ").toLowerCase();
+    const topics = [...new Set(results.flatMap((result) => result?.topic ?? []))].map((topic, place) => (place === 0 ? topic : topicInText(topic))).join(", ");
     return {
       label: tasks?.[index]?.label ?? String(index + 1),
-      topics: topics.charAt(0).toUpperCase() + topics.slice(1),
+      topics,
       outcomes: results.map((result) => result && outcomeOf(result)),
     };
   });

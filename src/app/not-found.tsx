@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import jackdaw from "@/images/jackdaw.webp";
+import magnifier from "@/images/magnifier.webp";
 import styles from "./not-found.module.css";
 
 export default function NotFound() {
@@ -11,7 +11,7 @@ export default function NotFound() {
         <p>Возможно, этот предмет или вариант ещё готовится.</p>
         <Link className="button primary" href="/#predmety">К предметам</Link>
       </div>
-      <Image className={styles.bird} src={jackdaw} alt="" preload sizes="380px" />
+      <Image className={styles.picture} src={magnifier} alt="" preload sizes="380px" />
     </div>
   );
 }

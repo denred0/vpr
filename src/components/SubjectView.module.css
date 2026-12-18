@@ -320,8 +320,11 @@
     padding-block: 12px 24px;
   }
 
+  /* Длинное название предмета важнее картинки: она может чуть ужаться. */
   .picture {
+    flex: 0 1 auto;
     width: clamp(56px, 24vw, 92px);
+    min-width: 48px;
   }
 
   .band h1 {

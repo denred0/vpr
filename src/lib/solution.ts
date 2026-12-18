@@ -1,5 +1,6 @@
-import { isAnswered, isCorrect, isRussian, maxPoints, needsModel, pointsWithoutSolution, type Review, type Task } from "../data/variants.ts";
+import { isAnswered, isCorrect, isRussian, isWorld, maxPoints, needsModel, pointsWithoutSolution, type Review, type Task } from "../data/variants.ts";
 import { gradeRussian, isChecked, isNotebook } from "./russian.ts";
+import { gradeWorld } from "./world.ts";
 
 /**
  * Проверка решения, которое ученик записал своими словами. Находим в тексте равенства
@@ -78,7 +79,11 @@ export function resultOf(task: Task, { answer = "", solution = "", review }: Giv
     return { points: review.points, outcome: review.points === maxPoints(task) ? "right" : review.points > 0 ? "partial" : "wrong", assumed: false };
   }
   if (isNotebook(task) && isAnswered(task, answer) && !isChecked(task, answer)) return { points: 0, outcome: "unchecked", assumed: false };
-  const { points, assumed } = isRussian(task) ? { ...gradeRussian(task, answer), assumed: false } : pointsFor(task, answer, solution);
+  const { points, assumed } = isRussian(task)
+    ? { ...gradeRussian(task, answer), assumed: false }
+    : isWorld(task)
+      ? { ...gradeWorld(task, answer), assumed: false }
+      : pointsFor(task, answer, solution);
   const outcome = !isAnswered(task, answer) ? "empty" : isCorrect(task, answer) ? "right" : points > 0 ? "partial" : "wrong";
   return { points, outcome, assumed };
 }

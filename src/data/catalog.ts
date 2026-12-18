@@ -29,9 +29,9 @@ export const grades: Grade[] = [
 export const subjects: Subject[] = [
   { id: "matematika", name: "Математика", image: math, required: true, ready: true },
   { id: "russkiy", name: "Русский язык", image: russian, required: true, ready: true },
-  { id: "okruzhayushchiy-mir", name: "Окружающий мир", image: world, required: false, ready: false },
-  { id: "chtenie", name: "Литературное чтение", image: reading, required: false, ready: false },
-  { id: "angliyskiy", name: "Английский язык", image: english, required: false, ready: false },
+  { id: "okruzhayushchiy-mir", name: "Окружающий мир", image: world, required: false, ready: true },
+  { id: "chtenie", name: "Литературное чтение", image: reading, required: false, ready: true },
+  { id: "angliyskiy", name: "Английский язык", image: english, required: false, ready: true },
 ];
 
 export function findSubject(id: string): Subject | undefined {

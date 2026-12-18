@@ -208,10 +208,41 @@
 
 .quote {
   max-width: 60ch;
+  white-space: pre-line;
   padding: 10px 16px;
   border-left: 4px solid var(--mustard);
   background: var(--blue-wash);
   font-size: 1.25rem;
+}
+
+/* Номера со скобкой, как в самой работе. */
+.statements {
+  display: grid;
+  max-width: 66ch;
+  gap: 8px;
+  padding: 0;
+  font-size: 1.1875rem;
+  list-style: none;
+  counter-reset: statement;
+}
+
+.statements li {
+  display: grid;
+  white-space: pre-line;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  counter-increment: statement;
+}
+
+.statements li::before {
+  content: counter(statement) ")";
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Короткие названия стоят в несколько столбцов. */
+.statements[data-short] {
+  max-width: 760px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 .answer,

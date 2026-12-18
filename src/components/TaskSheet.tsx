@@ -1,8 +1,9 @@
-import { formatAnswer, isAnswered, isRussian, maxPoints, splitAnswer, type FreeCheck, type Review, type Task } from "@/data/variants";
+import { formatAnswer, isAnswered, isRussian, isWorld, maxPoints, splitAnswer, type FreeCheck, type Review, type Task } from "@/data/variants";
 import { plural } from "@/lib/marks";
 import { isNotebook } from "@/lib/russian";
 import { resultOf, type Outcome } from "@/lib/solution";
 import { keepTogether } from "@/lib/text";
+import { EnglishReview } from "./EnglishAnswer";
 import { FigureView } from "./FigureView";
 import { Material, type MaterialText } from "./Material";
 import { MorphemeWord } from "./MorphemeWord";
@@ -11,6 +12,8 @@ import { RussianAnswer } from "./RussianAnswer";
 import { FreeFeedback, RussianFeedback } from "./RussianFeedback";
 import { Tick } from "./SiteFrame";
 import { SolutionField, SolutionVerdict } from "./SolutionField";
+import { SignsField, WorldAnswer } from "./WorldAnswer";
+import { WorldFeedback } from "./WorldFeedback";
 import styles from "./TaskSheet.module.css";
 
 /** filled и empty бывают, пока вариант решают, missed — когда уже закончили без ответа. */
@@ -26,6 +29,9 @@ export const markFor: Record<Outcome, TaskMark> = { right: "right", partial: "pa
 const hints: Partial<Record<FreeCheck["kind"], string>> = {
   idea: "Автор — это тот, кто написал текст. Подумай, чему учит эта история. Хватит одного или двух предложений.",
   plan: "План — это список главных частей текста по порядку. Раздели текст на три части и коротко назови, о чём каждая.",
+  dispute: "Сначала напиши, кто прав. Потом объясни почему: что ты знаешь о жанре или произведении, о котором спорят. Пример из книги сделает ответ убедительнее.",
+  authors: "Напиши название любого произведения каждого писателя. Кавычки ставить не обязательно.",
+  reasoning: "Ответь на вопрос и объясни свой ответ. Опирайся на текст: вспомни, что там произошло и как вели себя герои.",
 };
 
 const days = ["первый день", "второй день"];
@@ -109,7 +115,7 @@ export function TaskSheet({ task, answer, solution, review, material, revealed, 
   const hint = practice && task.kind === "free" ? hints[task.free.kind] : undefined;
   // В разборе пустое поле только мешало бы: и так написано, что ответа нет.
   // Если писали в тетради, показывать нечего.
-  const showsInput = !revealed || (answered && !isNotebook(task)) || task.kind === "choice";
+  const showsInput = !revealed || (answered && !isNotebook(task)) || ["choice", "map", "animals", "body", "compare", "century", "match", "order", "quiz", "form"].includes(task.kind);
   const sheet = (
     <Sheet className={styles.sheet} onSubmit={onSubmit}>
       <div className={styles.task}>
@@ -132,6 +138,12 @@ export function TaskSheet({ task, answer, solution, review, material, revealed, 
         )}
         {task.quote && <p className={styles.quote}>{task.quote}</p>}
         {task.figure && <FigureView figure={task.figure} />}
+        {/* Если выбирают фотографию, её номер уже подписан на ней. */}
+        {((task.kind === "digits" && task.figure?.kind !== "photos") || task.kind === "chain" || (task.kind === "match" && task.options)) && (
+          <ol className={styles.statements} data-short={task.kind === "chain" || undefined}>
+            {(task.kind === "chain" ? task.items : (task.options ?? [])).map((option) => <li key={option}>{keepTogether(option)}</li>)}
+          </ol>
+        )}
         {task.kind === "morphemes" && <MorphemeWord scheme={task.scheme} />}
         {task.kind === "pattern" && <PatternBoard task={task} value={answer} revealed={revealed} onChange={onAnswer} />}
         {task.needsSolution && <p className={styles.demand}>Запиши решение и ответ.</p>}
@@ -152,6 +164,8 @@ export function TaskSheet({ task, answer, solution, review, material, revealed, 
             <div key={task.id} className={styles.feedback}>
               <Verdict className={styles.verdict}>{correct && <Tick />}{verdictFor(task, outcome, points)}</Verdict>
               {russian && <RussianFeedback task={task} answer={answer} review={review} />}
+              {/* В анкете и при полном балле бывают ошибки в написании. */}
+              {isWorld(task) && (!correct || task.kind === "form") && <WorldFeedback task={task} answer={answer} />}
               {task.kind === "word" && task.free && (review || outcome === "unchecked") && <FreeFeedback task={task} review={review} answered={answered} />}
               {task.kind === "pattern" && !correct && (
                 <p>{answered ? "Лишние клетки красные, пропущенные обведены зелёным." : "Зелёным обведены клетки, которые нужно было закрасить."}</p>
@@ -163,7 +177,11 @@ export function TaskSheet({ task, answer, solution, review, material, revealed, 
                 </>
               )}
               {/* В ответах своими словами это совет, как отвечать. Если всё верно, он уже не нужен. */}
-              {task.kind !== "dictation" && !(task.kind === "free" && correct) && <p>{keepTogether(task.explanation)}</p>}
+              {task.kind === "quiz" || task.kind === "form" ? (
+                <EnglishReview task={task} answer={answer} />
+              ) : (
+                task.kind !== "dictation" && !(task.kind === "free" && correct) && <p>{keepTogether(task.explanation)}</p>
+              )}
             </div>
           )}
         </div>
@@ -188,19 +206,23 @@ export function SheetButtons({ children }: { children: React.ReactNode }) {
 function verdictFor(task: Task, outcome: Outcome, points: number): string {
   if (outcome === "right") return "Верно";
   const answered = outcome !== "empty";
+  const scored = `${plural(points, "балл", "балла", "баллов")} из ${maxPoints(task)}`;
   if (isRussian(task)) {
     if (outcome === "unchecked" && isNotebook(task)) return "Ещё не проверено";
-    if (outcome === "partial") return `${plural(points, "балл", "балла", "баллов")} из ${maxPoints(task)}`;
+    if (outcome === "partial") return scored;
     return outcome === "wrong" ? "Есть ошибки" : outcome === "unchecked" ? "Сравни с образцом" : "Ответа нет";
   }
-  if (task.kind === "pattern") return answered ? "Есть ошибки" : "Ответа нет";
-  return `${answered ? "" : "Ответа нет. "}Правильный ответ: ${formatAnswer(task)}`;
+  // Здесь верный ответ виден на рисунке или в разборе.
+  if (task.kind === "pattern" || (isWorld(task) && !["digits", "century", "match", "order", "quiz"].includes(task.kind))) return outcome === "partial" ? scored : answered ? "Есть ошибки" : "Ответа нет";
+  return `${!answered ? "Ответа нет. " : isWorld(task) && outcome === "partial" ? `${scored}. ` : ""}Правильный ответ: ${formatAnswer(task)}`;
 }
 
 type AnswerInputProps = { task: Task; value: string; locked: boolean; canPeek?: boolean; onChange: (value: string) => void };
 
 function AnswerInput({ task, value, locked, canPeek, onChange }: AnswerInputProps) {
+  if (task.kind === "free" && task.free.kind === "signs") return <SignsField task={task} value={value} locked={locked} onChange={onChange} />;
   if (isRussian(task)) return <RussianAnswer task={task} value={value} locked={locked} canPeek={canPeek} onChange={onChange} />;
+  if (isWorld(task)) return <WorldAnswer task={task} value={value} locked={locked} onChange={onChange} />;
   if (task.kind === "choice") {
     return (
       <fieldset className={styles.options} disabled={locked}>

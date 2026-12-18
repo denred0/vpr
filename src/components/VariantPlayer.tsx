@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { isAnswered, needsModel, type Task, type Variant } from "@/data/variants";
+import { isAnswered, isComplete, needsModel, type Task, type Variant } from "@/data/variants";
 import { draftKey, finishDraft, isDone, isKept, loadDrafts, partsOf, saveDraft, useInBrowser, useOutdated, type Draft } from "@/lib/drafts";
 import { materialFor } from "@/lib/material";
 import type { Mode } from "@/lib/modes";
 import { saveAttempt, saveGuestAttempt, type Attempt } from "@/lib/progress";
 import { fetchReview } from "@/lib/review";
-import { inNotebook, isChecking, isComplete, isNotebook, startChecking } from "@/lib/russian";
+import { inNotebook, isChecking, isNotebook, startChecking } from "@/lib/russian";
 import { resultOf } from "@/lib/solution";
 import { DoorIcon, PencilIcon, StopwatchIcon } from "./icons";
 import { ExamClock } from "./ExamClock";
@@ -17,6 +17,7 @@ import { LeaveGuard } from "./LeaveGuard";
 import { Dots } from "./Dots";
 import { MistakeReport } from "./MistakeReport";
 import { checkedLabel, NotebookBreak, NotOpened, Outdated, PartBreak, Waiting } from "./PartBreak";
+import { needsSupplies, StartDialog } from "./StartDialog";
 import { markFor, SheetButtons, TaskSheet, TaskStrip, type TaskMark } from "./TaskSheet";
 import { VariantResult } from "./VariantResult";
 import styles from "./VariantPlayer.module.css";
@@ -81,6 +82,8 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   });
   const [seconds, setSeconds] = useState(() => Math.min(secondsSince(startedAt), limit));
   const [finished, setFinished] = useState<{ attempt: Attempt; timeUp: boolean; failed: boolean } | null>(null);
+  /** Новый вариант начинается с окна про ручку и тетрадь, начатый — сразу. */
+  const [ready, setReady] = useState(Boolean(draft) || !needsSupplies(variant));
   const heading = useRef<HTMLHeadingElement>(null);
 
   /** times — миллисекунды на каждое задание, away — перерывы. */
@@ -109,7 +112,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   });
 
   useEffect(() => {
-    if (finished || resting || checking || outdated || !inBrowser) return;
+    if (!ready || finished || resting || checking || outdated || !inBrowser) return;
     // Первый раз сразу: время могло выйти, пока ученика не было.
     const first = setTimeout(() => tick());
     const timer = setInterval(() => tick(), 1000);
@@ -117,7 +120,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
       clearTimeout(first);
       clearInterval(timer);
     };
-  }, [finished, resting, checking, outdated, inBrowser]);
+  }, [ready, finished, resting, checking, outdated, inBrowser]);
 
   const hasWork = [...Object.values(answers), ...Object.values(solutions)].some((text) => /[^;\s]/.test(text));
 
@@ -155,6 +158,14 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
     window.scrollTo({ top: 0 });
   }
 
+  /** Время до кнопки «Всё готово» не считаем. */
+  function start() {
+    clock.current.last = 0;
+    setStartedAt(Date.now());
+    setSeconds(0);
+    setReady(true);
+  }
+
   function startPart() {
     clock.current.last = 0;
     setStartedAt(Date.now());
@@ -172,7 +183,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
     if (waiting.length > 0) {
       setChecking("work");
       window.scrollTo({ top: 0 });
-      const results = await Promise.all(waiting.map((task) => fetchReview(variant, task, answers[task.id])));
+      const results = await Promise.all(waiting.map((task) => fetchReview(variant, task, answers)));
       results.forEach((review, position) => {
         if (review) found[waiting[position].id] = review;
       });
@@ -223,6 +234,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
     setStartedAt(Date.now());
     setSeconds(0);
     setFinished(null);
+    setReady(!needsSupplies(variant));
     window.scrollTo({ top: 0 });
   }
 
@@ -295,7 +307,8 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   const selfCheck = isChecking(answer);
   /** В тренировке части идут подряд, но видно, где начинается другой день. */
   const nextPart = mode === "practice" ? partsOf(variant).findIndex((item) => item.from === index + 1) + 1 : 0;
-  const unanswered = shown.filter((item) => !isAnswered(item, answers[item.id])).length;
+  // Текущее задание не считаем: оно перед глазами, а подсказка про те, к которым надо вернуться.
+  const unanswered = shown.filter((item) => item.id !== task.id && !isAnswered(item, answers[item.id])).length;
 
   function setAnswer(value: string) {
     // Проверяем то, что уже отправили.
@@ -315,7 +328,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
       if (selfCheck) setAnswers({ ...answers, [task.id]: answer.slice(1) });
       if (needsModel(task, answer)) {
         setChecking("task");
-        const review = await fetchReview(variant, task, answer);
+        const review = await fetchReview(variant, task, answers);
         // Пока ждали, это был не ответ ученика, а наша проверка.
         clock.current.last = 0;
         if (review) setReviews((now) => ({ ...now, [task.id]: review }));
@@ -341,7 +354,8 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
   return (
     <div className={styles.page}>
       {guard}
-      <div className={`wrap ${styles.inner}`} data-wide={variant.reading && ""}>
+      {!ready && inBrowser && <StartDialog variant={variant} mode={mode} onReady={start} />}
+      <div className={`wrap ${styles.inner}`} data-wide={(variant.reading || variant.texts) && ""}>
         <div className={styles.top}>
           <div className={styles.progress}>
             <Link href={subjectHref} className={styles.exit}><DoorIcon /> Выйти</Link>
@@ -389,7 +403,7 @@ function Player({ variant, mode, signedIn, inBrowser, draft }: Props & { inBrows
                 {notebook && !selfCheck ? (
                   <button key="compare" type="button" className="button primary" onClick={() => checkNotebook(true)}>Проверить</button>
                 ) : (
-                  <button key="check" className="button primary" aria-busy={checking !== undefined} disabled={checking !== undefined || !isAnswered(task, answer) || !isComplete(task.kind, answer)}>
+                  <button key="check" className="button primary" aria-busy={checking !== undefined} disabled={checking !== undefined || !isAnswered(task, answer) || !isComplete(task, answer)}>
                     {checking ? <>Проверяем<Dots /></> : notebook ? checkedLabel(notebook, answer) : "Проверить"}
                   </button>
                 )}

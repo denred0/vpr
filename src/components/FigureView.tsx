@@ -1,6 +1,8 @@
 import type { Figure } from "@/data/variants";
 import { drawings } from "./goods";
 import { MirrorFigure } from "./MirrorFigure";
+import { DisputeFigure, LibraryFigure } from "./ReadingFigures";
+import { PhotoFigure, PhotosFigure, SignsFigure, WeatherFigure } from "./WorldFigures";
 import styles from "./FigureView.module.css";
 
 export function FigureView({ figure }: { figure: Figure }) {
@@ -23,6 +25,18 @@ export function FigureView({ figure }: { figure: Figure }) {
       return <MirrorFigure scene={figure.scene} word={figure.word} />;
     case "bars":
       return <BarsFigure figure={figure} />;
+    case "weather":
+      return <WeatherFigure figure={figure} />;
+    case "signs":
+      return <SignsFigure figure={figure} />;
+    case "photo":
+      return <PhotoFigure figure={figure} />;
+    case "photos":
+      return <PhotosFigure figure={figure} />;
+    case "dispute":
+      return <DisputeFigure figure={figure} />;
+    case "library":
+      return <LibraryFigure figure={figure} />;
     case "table":
       return (
         <div className={styles.tableScroll}>

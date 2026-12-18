@@ -3,11 +3,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { maxPoints, type Review, type Task, type Variant } from "@/data/variants";
-import jackdaw from "@/images/jackdaw.webp";
+import checks from "@/images/checks.webp";
+import sprout from "@/images/sprout.webp";
+import trophy from "@/images/trophy.webp";
 import { markOf, markScales, plural, type Scale } from "@/lib/marks";
 import { partsOf } from "@/lib/drafts";
 import { materialFor } from "@/lib/material";
 import { modeSlugs, type Mode } from "@/lib/modes";
+import { topicInText } from "@/lib/stats";
 import { formatTime } from "@/lib/progress";
 import { resultOf, surePoints, type Outcome } from "@/lib/solution";
 import { MistakeReport } from "./MistakeReport";
@@ -95,7 +98,7 @@ export function VariantResult(props: Props) {
 
   return (
     <div className={styles.page}>
-      <div className={`wrap ${styles.inner}`} data-wide={variant.reading && ""}>
+      <div className={`wrap ${styles.inner}`} data-wide={(variant.reading || variant.texts) && ""}>
           {props.past && <Link href={props.past.back.href} className={styles.back}>{props.past.back.label}</Link>}
           <div className={styles.sheet}>
             <div className={styles.summary}>
@@ -117,7 +120,7 @@ export function VariantResult(props: Props) {
                   {unchecked.length > 0 && <li data-outcome="unchecked">Не проверено: {unchecked.length}</li>}
                 </ul>
               </div>
-              <Image src={jackdaw} alt="" loading="eager" sizes="200px" className={styles.bird} />
+              <Image src={pictureFor(right.length / tasks.length)} alt="" loading="eager" sizes="200px" className={styles.picture} />
             </div>
 
             {scale && <Points tasks={tasks} answers={answers} solutions={solutions} resultFor={resultFor} scale={scale} />}
@@ -225,13 +228,19 @@ function Points({ tasks, answers, solutions, resultFor, scale: marks }: { tasks:
   );
 }
 
+/** Почти всё верно — кубок, больше половины — тетрадь с галочками, иначе росток: знания растут. */
+function pictureFor(share: number) {
+  if (share >= 0.85) return trophy;
+  return share >= 0.5 ? checks : sprout;
+}
+
 function adviceFor(right: Task[], wrong: Task[], empty: Task[], unchecked: Task[]): string {
   if (unchecked.length > 0 && wrong.length + empty.length === 0) return "Ошибок не нашли. Осталось сравнить с образцом ответы, которые не проверились.";
   if (wrong.length + empty.length === 0) return "Ни одной ошибки. Можно браться за следующий вариант.";
   if (right.length + wrong.length + unchecked.length === 0) return "Ответов пока нет. Начни с первых заданий, они самые простые.";
-  const topics = [...new Set([...wrong, ...empty].map((task) => task.topic))];
-  if (topics.length <= 3) return `Стоит повторить: ${topics.join(", ").toLowerCase()}.`;
-  return `Начни повторять с этих тем: ${topics.slice(0, 3).join(", ").toLowerCase()}.`;
+  const topics = [...new Set([...wrong, ...empty].map((task) => topicInText(task.topic)))];
+  if (topics.length <= 3) return `Стоит повторить: ${topics.join(", ")}.`;
+  return `Начни повторять с этих тем: ${topics.slice(0, 3).join(", ")}.`;
 }
 
 function listLabels(labels: string[]): string {

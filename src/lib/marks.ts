@@ -7,6 +7,9 @@ export type Scale = { mark: number; from: number }[];
 export const markScales: Partial<Record<SubjectId, Scale>> = {
   matematika: [{ mark: 2, from: 0 }, { mark: 3, from: 5 }, { mark: 4, from: 9 }, { mark: 5, from: 14 }],
   russkiy: [{ mark: 2, from: 0 }, { mark: 3, from: 13 }, { mark: 4, from: 23 }, { mark: 5, from: 32 }],
+  "okruzhayushchiy-mir": [{ mark: 2, from: 0 }, { mark: 3, from: 14 }, { mark: 4, from: 19 }, { mark: 5, from: 25 }],
+  chtenie: [{ mark: 2, from: 0 }, { mark: 3, from: 6 }, { mark: 4, from: 11 }, { mark: 5, from: 16 }],
+  angliyskiy: [{ mark: 2, from: 0 }, { mark: 3, from: 10 }, { mark: 4, from: 15 }, { mark: 5, from: 22 }],
 };
 
 export function markOf(points: number, scale: Scale): { current: Scale[number]; next?: Scale[number] } {

@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "next typegen && tsc --noEmit && eslint && node scripts/check-variants.mts && node scripts/check-solutions.mts && node scripts/check-grading.mts && node scripts/check-russian.mts",
+    "test": "next typegen && tsc --noEmit && eslint && node scripts/check-variants.mts && node scripts/check-solutions.mts && node scripts/check-grading.mts && node scripts/check-russian.mts && node scripts/check-world.mts && node scripts/check-reading.mts && node scripts/check-english.mts",
     "lint": "eslint"
   },
   "dependencies": {

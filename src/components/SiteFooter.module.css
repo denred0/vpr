@@ -118,3 +118,10 @@
     padding-block: 10px;
   }
 }
+
+/* На самых узких экранах длинное название предмета переносится. */
+@media (max-width: 380px) {
+  .links a {
+    white-space: normal;
+  }
+}

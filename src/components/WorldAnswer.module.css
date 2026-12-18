@@ -1,0 +1,723 @@
+.stack {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  flex-basis: 100%;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.line {
+  width: 100%;
+  max-width: 34em;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 400;
+}
+
+.line[data-right="true"] {
+  border-color: var(--green);
+}
+
+.line[data-right="false"] {
+  border-color: var(--brick);
+}
+
+.digits {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.digits input {
+  /* Влезают пять номеров через пробел */
+  width: 7.5em;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.375rem;
+  letter-spacing: 0.12em;
+}
+
+.digits input:read-only {
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Рисунок, на который ставят метку */
+
+.area {
+  display: block;
+  width: 100%;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.area[tabindex] {
+  cursor: crosshair;
+}
+
+.area:focus {
+  outline: none;
+}
+
+.area:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: -4px;
+}
+
+.map {
+  max-width: 900px;
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.land {
+  fill: #f4f1e6;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.land[data-right] {
+  fill: #a9d79d;
+  stroke: var(--green);
+  stroke-width: 3;
+}
+
+/* Карта природных зон: заливки приглушённые, как на школьной карте, подписей зон нет */
+
+.sea {
+  fill: #dbe9f4;
+}
+
+.abroad {
+  fill: #ebe8e0;
+  stroke: #c9c4b8;
+  stroke-width: 0.8;
+}
+
+.zone {
+  stroke: none;
+}
+
+.zone[data-zone="arcticDesert"] { fill: #fbfbf8; }
+.zone[data-zone="tundra"] { fill: #cddbc4; }
+.zone[data-zone="taiga"] { fill: #7fa577; }
+.zone[data-zone="mixedForest"] { fill: #b0d19c; }
+.zone[data-zone="forestSteppe"] { fill: #dcdc9a; }
+.zone[data-zone="steppe"] { fill: #f1e2a6; }
+.zone[data-zone="desert"] { fill: #e8bd84; }
+.zone[data-zone="mountains"] { fill: #b4a38c; }
+.zone[data-zone="subtropics"] { fill: #4fa983; }
+
+.zoneRight {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.border {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ocean {
+  fill: #5d7ea0;
+  font-size: 22px;
+  font-style: italic;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.letter {
+  fill: var(--blue);
+  stroke: #fff;
+  stroke-width: 8;
+  paint-order: stroke;
+  font-size: 44px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.letter[data-right="true"] {
+  fill: var(--green);
+}
+
+.letter[data-right="false"] {
+  fill: var(--brick);
+}
+
+@media (max-width: 640px) {
+  .letter {
+    stroke-width: 14;
+    font-size: 76px;
+  }
+}
+
+.animals {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.animals li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.animals li > p:first-child {
+  font-weight: 700;
+}
+
+.animals img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.note {
+  color: var(--brick);
+  font-weight: 600;
+}
+
+.note[data-right] {
+  color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .animals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  .animals .line {
+    padding-inline: 8px;
+    font-size: 1.0625rem;
+  }
+}
+
+.chain {
+  display: flex;
+  flex-basis: 100%;
+  gap: 10px;
+}
+
+.chain > div {
+  display: flex;
+  flex: 0 1 280px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chain svg {
+  flex: none;
+  width: 32px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .chain {
+    display: grid;
+    gap: 6px;
+  }
+
+  .chain > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 6px;
+  }
+
+  .chain svg {
+    rotate: 90deg;
+  }
+}
+
+/* Слова, которые ставят на рисунок */
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.words button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid #9db0c9;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, scale 0.15s ease-out;
+}
+
+.words button:active {
+  scale: 0.96;
+}
+
+.words button[data-placed] {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+}
+
+.words button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 -5px 0 var(--mustard);
+}
+
+.bodies {
+  display: grid;
+  max-width: 900px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Подписи выходят за край своей фигуры. */
+.bodies > .area {
+  height: 560px;
+  overflow: visible;
+}
+
+.label {
+  --color: var(--blue);
+  pointer-events: none;
+}
+
+.label path {
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label text {
+  fill: var(--color);
+  stroke: #fff;
+  stroke-width: 7;
+  paint-order: stroke;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.label[data-look="example"] {
+  --color: var(--ink);
+}
+
+.label[data-look="right"] {
+  --color: var(--green);
+}
+
+.label[data-look="wrong"] {
+  --color: var(--brick);
+}
+
+.label[data-look="wrong"] text {
+  text-decoration: line-through;
+}
+
+@media (max-width: 640px) {
+  .bodies > .area {
+    height: auto;
+  }
+
+  .label path {
+    stroke-width: 6;
+  }
+
+  .label text {
+    stroke-width: 12;
+    font-size: 40px;
+  }
+}
+
+/* Сравнение условий: выбранное слово подчёркнуто, как ручкой. */
+
+.compare {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.compare fieldset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  min-width: 0;
+  padding: 6px 18px;
+  border: 0;
+}
+
+.compare fieldset + fieldset {
+  border-top: 2px solid var(--line);
+}
+
+/* float возвращает legend в общий ряд со словами. */
+.compare legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
+}
+
+.compare fieldset > div {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.compare label {
+  position: relative;
+  display: grid;
+  min-width: 140px;
+  min-height: 48px;
+  place-items: center;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.compare input,
+.century input,
+.signs input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+
+.compare span {
+  padding: 2px 4px;
+  border-bottom: 4px solid transparent;
+  font-size: 1.125rem;
+  transition: border-color 0.15s ease-out;
+}
+
+.compare :checked + span {
+  border-color: var(--blue);
+}
+
+.compare label[data-mark="right"] span {
+  border-color: var(--green);
+}
+
+.compare label[data-mark="needed"] span {
+  border-bottom-style: dashed;
+  border-color: var(--green);
+}
+
+.compare label[data-mark="wrong"] span {
+  border-color: var(--brick);
+  color: var(--brick);
+  text-decoration: line-through;
+}
+
+.compare label:has(:focus-visible),
+.century label:has(:focus-visible),
+.signs fieldset label:has(:focus-visible) {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+:is(.compare fieldset, .century, .signs fieldset):disabled label {
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .compare fieldset {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px 4px;
+  }
+
+  .compare label {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Лента времени: нужный век обводят. */
+
+.century {
+  flex-basis: 100%;
+  min-width: 0;
+  border: 0;
+}
+
+.century legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.century > div {
+  display: flex;
+  max-width: 640px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.century label {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.century label + label {
+  border-left: 2px solid var(--ink);
+}
+
+.century span {
+  display: grid;
+  width: min(86px, calc(100% - 6px));
+  height: 46px;
+  place-items: center;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease-out;
+}
+
+.century :checked + span {
+  border-color: var(--blue);
+}
+
+.century label[data-mark="right"] span {
+  border-color: var(--green);
+}
+
+.century label[data-mark="wrong"] span {
+  border-color: var(--brick);
+  color: var(--brick);
+}
+
+@media (max-width: 400px) {
+  .century span {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Знак и его правило */
+
+.signs {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+.signs > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 24px;
+}
+
+.signs > div + div {
+  padding-top: 16px;
+  border-top: 2px solid var(--edge);
+}
+
+.signs fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.signs legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.signs fieldset > div {
+  display: flex;
+  gap: 8px;
+}
+
+.signs fieldset label {
+  position: relative;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 2px solid #9db0c9;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.signs fieldset label:has(:checked) {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.signs .line {
+  max-width: none;
+}
+
+@media (max-width: 640px) {
+  .signs > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) {
+  .words button:hover,
+  .signs fieldset:enabled label:hover {
+    border-color: var(--ink);
+  }
+
+  :is(.compare fieldset, .century):enabled label:hover {
+    background: var(--blue-wash);
+  }
+}
+
+/* Цифры под буквами */
+
+/* Клетки занимают весь ряд, кнопки идут под ними, как в других заданиях из нескольких полей. */
+.match {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+/* Буква стоит ровно над своей клеткой. */
+.match label {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.match b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.match input,
+.box {
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.match input[data-right="true"],
+.box[data-right="true"] {
+  border-color: var(--green);
+}
+
+.match input[data-right="false"],
+.box[data-right="false"] {
+  border-color: var(--brick);
+}
+
+.order small {
+  color: var(--green);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Порядок событий */
+
+/* Список на всю ширину, чтобы кнопки шли под ним, как в других заданиях. */
+.order {
+  display: grid;
+  flex-basis: 100%;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Строка не шире текста, иначе подсказка «Верно: 5» уезжает далеко от события. */
+.order li {
+  display: grid;
+  max-width: 760px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.125rem;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+}
+
+.box[data-given] {
+  border-color: var(--edge);
+  background: var(--blue-wash);
+}
+
+@media (max-width: 480px) {
+  /* Четыре клетки под буквами влезают в один ряд и на узком телефоне. */
+  .match {
+    column-gap: 12px;
+  }
+
+  .order li {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .order small {
+    grid-column: 2;
+  }
+}

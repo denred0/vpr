@@ -54,6 +54,10 @@
   min-height: calc(var(--row) * 2 + 4px);
 }
 
+.paper[data-size="story"] {
+  min-height: calc(var(--row) * 5 + 4px);
+}
+
 .paper:read-only {
   resize: none;
 }

@@ -1,0 +1,146 @@
+/* Спор двух учеников */
+
+.dispute {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  max-width: 760px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dispute li {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.dispute p {
+  position: relative;
+  margin: 0;
+  padding: 14px 18px;
+  border: 2px solid var(--edge);
+  border-radius: 18px;
+  background: var(--blue-wash);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+/* Хвостик облачка к имени */
+.dispute p::after {
+  position: absolute;
+  bottom: -11px;
+  left: 28px;
+  width: 18px;
+  height: 18px;
+  border: solid var(--edge);
+  border-width: 0 2px 2px 0;
+  background: var(--blue-wash);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.dispute b {
+  padding-left: 18px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+/* Библиотека */
+
+.library {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.shelves,
+.books {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelves li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.shelves b,
+.books b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+/* Табличка раздела на полке с корешками книг */
+.shelves span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 6px 30px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--edge) 0 9px, #fff 9px 11px, var(--line) 11px 18px, #fff 18px 20px) bottom 6px left 6px / calc(100% - 12px) 20px no-repeat,
+    #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  hyphens: auto;
+}
+
+.shelves li,
+.books li {
+  min-width: 0;
+}
+
+.books li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.books div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 12px 8px;
+  border-radius: 3px 8px 8px 3px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 6px, transparent 6px), var(--cover);
+  color: #fff;
+  text-align: center;
+  hyphens: auto;
+}
+
+.books span {
+  font-size: 0.8125rem;
+}
+
+.books strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+/* На телефоне по две полки и по две книги в ряд: в четыре столбца не влезают слова. */
+@media (max-width: 560px) {
+  .shelves,
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .books div {
+    aspect-ratio: auto;
+    min-height: 150px;
+  }
+}

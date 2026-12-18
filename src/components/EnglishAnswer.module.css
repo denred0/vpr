@@ -1,0 +1,618 @@
+.quiz {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  /* Кнопка «Проверить» стоит ниже ответов, а не вплотную к ним. */
+  margin-bottom: 14px;
+}
+
+/* Аудирование: как у диктанта, белая рамка со списком шагов. */
+
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 640px;
+  padding: 16px;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+}
+
+.steps li::before {
+  color: var(--blue);
+  font-weight: 700;
+  content: counter(step);
+  counter-increment: step;
+}
+
+.controls {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px 0 12px;
+  border: 2px solid #9db0c9;
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 600;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out, scale 0.15s ease-out;
+}
+
+.play svg {
+  flex: none;
+  width: 26px;
+}
+
+.play[data-playing="true"] {
+  border-color: var(--ink);
+  background: var(--blue-wash);
+}
+
+.play:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .play:hover {
+    border-color: var(--ink);
+  }
+}
+
+.track {
+  display: flex;
+  justify-self: stretch;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.track progress {
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--blue-wash);
+  appearance: none;
+}
+
+.track progress::-webkit-progress-bar {
+  border-radius: 4px;
+  background: var(--blue-wash);
+}
+
+.track progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+.track progress::-moz-progress-bar {
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+.count {
+  color: var(--ink-soft);
+}
+
+.failed {
+  color: var(--brick);
+}
+
+/* Вопросы с тремя вариантами */
+
+.questions {
+  display: grid;
+  gap: 18px;
+}
+
+.question {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  max-width: 640px;
+  gap: 6px;
+}
+
+/* Грамматика: буква слева, три слова в строку. */
+.question[data-short] {
+  grid-template-columns: 2em minmax(0, 1fr);
+  align-items: center;
+}
+
+.question[data-short] legend {
+  float: left;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.question[data-short] .options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2px solid #b5c4d8;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.options label:has(:checked) {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.options label:has(:focus-visible) {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+.options input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .question:enabled .options label:hover {
+    border-color: var(--blue);
+  }
+}
+
+.question:disabled label {
+  cursor: default;
+}
+
+.question:disabled label:has(:checked) {
+  border-color: var(--brick);
+  box-shadow: inset 0 0 0 1px var(--brick);
+}
+
+.question:disabled label[data-answer] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+/* Таблица ответа, как на бланке: буква над клеткой. */
+
+.table {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+  font-weight: 600;
+}
+
+.table > span {
+  padding-bottom: 14px;
+}
+
+.table > div {
+  display: flex;
+  gap: 10px;
+}
+
+.table > div > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.table b {
+  font-size: 1.0625rem;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.25rem;
+}
+
+.cell[data-right="true"] {
+  border-color: var(--green);
+}
+
+.cell[data-right="false"] {
+  border-color: var(--brick);
+}
+
+/* Анкета: название пункта и поле для слова. */
+
+.form {
+  display: grid;
+  flex-basis: 100%;
+  max-width: 720px;
+  margin-bottom: 14px;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row > label {
+  font-weight: 700;
+}
+
+.row > div {
+  display: grid;
+  gap: 4px;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  /* Поля стоят ровно друг под другом при любом номере. */
+  font-variant-numeric: tabular-nums;
+}
+
+.number input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 400;
+}
+
+.number input[data-mark="right"] {
+  border-color: var(--green);
+}
+
+.number input[data-mark="spelling"] {
+  border-color: var(--amber);
+}
+
+.number input[data-mark="wrong"],
+.number input[data-mark="number"],
+.number input[data-mark="words"],
+.number input[data-mark="empty"] {
+  border-color: var(--brick);
+}
+
+.row small {
+  padding-left: 1.6em;
+  color: var(--green);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.row small[data-mark="spelling"] {
+  color: #8a5a00;
+}
+
+/* Текст записи после проверки */
+
+.transcript summary {
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--blue);
+  font-weight: 600;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.transcript summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Запись по ролям: реплики разных людей по разные стороны, как в переписке. */
+.dialogue {
+  display: grid;
+  max-width: 60ch;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dialogue li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-width: 85%;
+}
+
+.dialogue li[data-side="right"] {
+  justify-self: end;
+  justify-items: end;
+}
+
+.speaker {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.bubble {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1.5px solid var(--blue);
+  border-radius: 4px 14px 14px;
+  background: #fff;
+}
+
+/* Фон разбора бывает жёлтым, зелёным или красным, поэтому плашки белые, а различаются рамкой. */
+[data-side="right"] .bubble {
+  border-color: var(--mustard);
+  border-radius: 14px 4px 14px 14px;
+}
+
+/* Буква вопроса, ответ на который звучит в этой реплике. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: 11px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.75rem;
+  vertical-align: 1px;
+}
+
+/* Разбор по пунктам: буква, верный вариант, почему. */
+.review {
+  display: grid;
+  max-width: 68ch;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--green);
+  border-radius: 4px 12px 12px 4px;
+  background: rgb(255 255 255 / 0.7);
+}
+
+.review li[data-right="false"] {
+  border-left-color: var(--brick);
+}
+
+.review li > div {
+  display: grid;
+  gap: 2px;
+}
+
+.review p {
+  margin: 0;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--green);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+[data-right="false"] > .letter {
+  background: var(--brick);
+}
+
+.review li[data-right="spelling"] {
+  border-left-color: var(--mustard);
+}
+
+/* На жёлтом белая цифра не читается. */
+[data-right="spelling"] > .letter {
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+/* Вопрос сверху, под ним плашки с ответами, ниже объяснение. */
+.asked {
+  font-weight: 600;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px !important;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1.5px solid var(--green);
+  border-radius: 8px;
+  background: var(--green-wash);
+  font-weight: 700;
+}
+
+.pill[data-tone="wrong"] {
+  border-color: var(--brick);
+  background: var(--brick-wash);
+}
+
+.pill[data-tone="spelling"] {
+  border-color: var(--mustard);
+  background: var(--mustard-wash);
+}
+
+.pillLabel {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.why {
+  color: var(--ink-soft);
+}
+
+/* Баллы за анкету: две плитки рядом, на узком экране друг под другом. */
+.score {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  max-width: 68ch;
+  gap: 8px;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 14px;
+  border-top: 3px solid var(--green);
+  border-radius: 4px 4px 12px 12px;
+  background: rgb(255 255 255 / 0.7);
+}
+
+.tile[data-tone="spelling"] {
+  border-top-color: var(--mustard);
+}
+
+.tile[data-tone="wrong"] {
+  border-top-color: var(--brick);
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tileName {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tilePoints {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.tilePoints b {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileNote {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .player {
+    padding: 12px;
+  }
+
+  .play {
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  .question[data-short] .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table > div {
+    gap: 6px;
+  }
+
+  .cell {
+    width: 40px;
+    height: 40px;
+  }
+}

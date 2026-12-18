@@ -1,11 +1,15 @@
-// Озвучивает диктанты голосом SaluteSpeech (Cloud.ru). Готовые файлы не трогает: чтобы записать заново, удалите их.
+// Озвучивает диктанты и аудирование по английскому голосами SaluteSpeech (Cloud.ru). Готовые файлы не трогает: чтобы записать заново, удалите их.
 // Нужен ffmpeg. Запуск: node --env-file=.env.local scripts/make-audio.mts
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { variants } from "../src/data/variants.ts";
+import { variants, type Voice } from "../src/data/variants.ts";
 
 const address = "wss://foundation-models.api.cloud.ru/v1/realtime";
 const voice = "Bab-Debate";
+/** Голоса для диалогов по английскому. Английский они читают чисто: whisper распознаёт запись слово в слово. */
+const voices: Record<Voice, string> = { woman: "Bab-Debate", man: "Tsb-Freespeech", girl: "Gli-Freespeech", boy: "Mer-Operator" };
+/** Аудирование для четвёртого класса: чуть медленнее обычной речи. */
+const listeningTempo = 0.9;
 const rate = 24000;
 /** По предложениям учитель читает медленнее. */
 const slow = 0.85;
@@ -14,7 +18,7 @@ const pause = Buffer.alloc((rate / 4) * 2);
 
 type Event = { type: string; delta?: string; response?: { status: string }; error?: { message: string } };
 
-function speak(text: string): Promise<Buffer> {
+function speak(text: string, speaker = voice): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(address, { headers: { Authorization: `Bearer ${process.env.CLOUDRU_API_KEY}` } } as unknown as string[]);
     const timer = setTimeout(() => fail("нет ответа за минуту"), 60_000);
@@ -32,7 +36,7 @@ function speak(text: string): Promise<Buffer> {
           model: "GigaChat/SaluteSpeech",
           response: {
             output_modalities: ["audio"],
-            audio: { output: { format: { type: "audio/pcm", rate }, voice, speed: 1 } },
+            audio: { output: { format: { type: "audio/pcm", rate }, voice: speaker, speed: 1 } },
             input: [{ type: "message", role: "user", content: [{ type: "input_text", text }] }],
           },
         }),
@@ -52,13 +56,13 @@ function speak(text: string): Promise<Buffer> {
 }
 
 /** Когда служба перегружена, она отвечает ошибкой. Ждём и пробуем ещё, каждый раз дольше. */
-async function speakSurely(text: string, attempt = 1): Promise<Buffer> {
+async function speakSurely(text: string, speaker = voice, attempt = 1): Promise<Buffer> {
   try {
-    return await speak(text);
+    return await speak(text, speaker);
   } catch (error) {
     if (attempt === 8) throw error;
     await new Promise((resolve) => setTimeout(resolve, attempt * 5000));
-    return speakSurely(text, attempt + 1);
+    return speakSurely(text, speaker, attempt + 1);
   }
 }
 
@@ -89,4 +93,16 @@ for (const task of variants.flatMap((variant) => variant.tasks)) {
   if (existsSync(whole)) continue;
   save(Buffer.concat(pieces), whole, 1);
   console.log(`${whole}: ${(pieces.reduce((sum, piece) => sum + piece.length, 0) / 2 / rate).toFixed(1)} с`);
+}
+
+// Диалог по ролям: каждая реплика своим голосом, между ними пауза.
+for (const task of variants.flatMap((variant) => variant.tasks)) {
+  if (task.kind !== "quiz" || !task.listening) continue;
+  const { audio, speakers, lines } = task.listening;
+  const file = `public${audio}`;
+  if (existsSync(file)) continue;
+  const pieces: Buffer[] = [];
+  for (const { who, says } of lines) pieces.push(await speakSurely(says, voices[speakers[who]]), pause, pause);
+  save(Buffer.concat(pieces), file, listeningTempo);
+  console.log(`${file}: ${(pieces.reduce((sum, piece) => sum + piece.length, 0) / 2 / rate / listeningTempo).toFixed(1)} с`);
 }

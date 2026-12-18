@@ -41,11 +41,29 @@ def cut(image: Image.Image) -> Image.Image:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cut(Image.open(SOURCE / "jackdaw.jpeg")).save(OUT / "jackdaw.webp", quality=90)
-    sheet = Image.open(SOURCE / "objects.jpeg")
-    width, height = sheet.width // 3, sheet.height // 2
-    for index, name in enumerate(NAMES):
-        left, top = index % 3 * width, index // 3 * height
-        cut(sheet.crop((left, top, left + width, top + height))).save(OUT / f"{name}.webp", quality=90)
+    # Ручка, тетрадь и карандаш для окна перед вариантом.
+    supplies = cut(Image.open(SOURCE / "supplies.jpeg"))
+    supplies.thumbnail((480, 480))
+    supplies.save(OUT / "supplies.webp", quality=88)
+    # Наушники для окна перед английским: первое задание — аудирование.
+    headphones = cut(Image.open(SOURCE / "headphones.jpeg"))
+    headphones.thumbnail((480, 480))
+    headphones.save(OUT / "headphones.webp", quality=88)
+    cut_sheet("objects.jpeg", 3, 2, NAMES, quality=90)
+    # Картинки по смыслу вместо галки: итог варианта, 404, вход, результаты, отзыв, перерыв, ожидание.
+    cut_sheet("pictures-1.jpeg", 3, 2, ["trophy", "checks", "sprout", "magnifier", "key", "chart"])
+    cut_sheet("pictures-2.jpeg", 2, 2, ["airplane", "tea", "hourglass", "devices"])
+
+
+def cut_sheet(source: str, columns: int, rows: int, names: list[str], quality: int = 88) -> None:
+    """Лист из Gemini делится на равные клетки, в каждой один предмет."""
+    sheet = Image.open(SOURCE / source)
+    width, height = sheet.width // columns, sheet.height // rows
+    for index, name in enumerate(names):
+        left, top = index % columns * width, index // columns * height
+        picture = cut(sheet.crop((left, top, left + width, top + height)))
+        picture.thumbnail((480, 480))
+        picture.save(OUT / f"{name}.webp", quality=quality)
 
 
 if __name__ == "__main__":

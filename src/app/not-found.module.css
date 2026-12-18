@@ -13,7 +13,7 @@
   justify-items: start;
 }
 
-.bird {
+.picture {
   width: clamp(180px, 34vw, 380px);
   height: auto;
 }

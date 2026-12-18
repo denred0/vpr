@@ -11,7 +11,7 @@ import styles from "./RussianAnswer.module.css";
 type FieldProps<T> = { task: T; value: string; locked: boolean; onChange: (value: string) => void };
 
 /** Клавиатура и браузер не должны исправлять ошибки за ученика. */
-const noHelp = { autoComplete: "off", autoCorrect: "off", autoCapitalize: "none", spellCheck: false } as const;
+export const noHelp = { autoComplete: "off", autoCorrect: "off", autoCapitalize: "none", spellCheck: false } as const;
 /** Фокус остаётся в поле, чтобы на телефоне не пряталась клавиатура. */
 const keepFocus = (event: React.PointerEvent) => event.preventDefault();
 
@@ -342,7 +342,10 @@ function AdjectiveField({ task, value, locked, onChange }: FieldProps<AdjectiveT
   );
 }
 
-const freeLabels = { idea: "Основная мысль", question: "Вопрос", meaning: "Объяснение", synonym: "Слово", antonym: "Слово", plan: "План", proverb: "" };
+const freeLabels: Record<FreeTask["free"]["kind"], string> = {
+  idea: "Основная мысль", question: "Вопрос", meaning: "Объяснение", synonym: "Слово", antonym: "Слово", plan: "План", proverb: "", signs: "",
+  measure: "Ответ", profession: "Ответ", monuments: "Ответ", dispute: "Ответ", authors: "", reasoning: "Ответ",
+};
 
 function FreeField({ task: { free }, value, locked, onChange }: FieldProps<FreeTask>) {
   if (free.kind === "plan") {
@@ -361,10 +364,27 @@ function FreeField({ task: { free }, value, locked, onChange }: FieldProps<FreeT
       </ol>
     );
   }
+  if (free.kind === "authors") {
+    const titles = value.split(";");
+    const set = (index: number, title: string) => {
+      const next = [0, 1].map((position) => (position === index ? title.replaceAll(";", ",") : (titles[position] ?? "")));
+      onChange(next.some((line) => line.trim()) ? next.join(";") : "");
+    };
+    return (
+      <div className={styles.plan}>
+        {free.authors.map((author, index) => (
+          <label key={author} className={styles.field}>
+            {author}
+            <input {...noHelp} autoCapitalize="sentences" className={styles.line} maxLength={150} value={titles[index] ?? ""} readOnly={locked} onChange={(event) => set(index, event.target.value)} />
+          </label>
+        ))}
+      </div>
+    );
+  }
   return (
     <label className={styles.field}>
       {free.kind === "proverb" ? <span className={styles.start}>Выражение «{free.proverb}» будет уместно в ситуации, когда…</span> : freeLabels[free.kind]}
-      <textarea {...noHelp} className={styles.paper} rows={1} data-size={locked ? undefined : "line"} maxLength={500} value={value} readOnly={locked} onChange={(event) => onChange(event.target.value)} />
+      <textarea {...noHelp} className={styles.paper} rows={1} data-size={locked ? undefined : ["monuments", "dispute", "reasoning"].includes(free.kind) ? "story" : "line"} maxLength={free.kind === "monuments" ? 1000 : 500} value={value} readOnly={locked} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

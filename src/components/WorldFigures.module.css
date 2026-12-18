@@ -1,0 +1,175 @@
+.weather table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.weather table + table {
+  display: none;
+}
+
+.weather :is(th, td) {
+  padding: 8px 2px;
+  border: 1.5px solid var(--ink);
+  font-weight: 400;
+}
+
+.weather thead :is(th, td) {
+  padding-block: 6px;
+  background: var(--blue-wash);
+}
+
+.weather thead tr:first-child th {
+  font-weight: 700;
+}
+
+.weather tr > :first-child {
+  width: 118px;
+}
+
+.weather tr + tr > th {
+  font-size: 0.875rem;
+}
+
+.weather tbody th {
+  padding-inline: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+/* Сутки отделены жирной чертой. */
+.weather :is(thead tr:first-child th, thead tr + tr th:nth-child(4n + 2), td:nth-child(4n + 2)) {
+  border-left-width: 3px;
+}
+
+.sky {
+  display: block;
+  width: 40px;
+  margin-inline: auto;
+}
+
+.light,
+.cloud,
+.drops {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.light {
+  fill: var(--mustard);
+}
+
+.cloud {
+  fill: #b9c6d8;
+}
+
+.cloud[data-light] {
+  fill: #fff;
+}
+
+.drops {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+
+.wind {
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.wind svg {
+  width: 26px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 860px) {
+  .weather {
+    display: grid;
+    gap: 14px;
+  }
+
+  .weather table:first-child {
+    display: none;
+  }
+
+  .weather table + table {
+    display: table;
+  }
+
+  .weather tr > :first-child {
+    width: 36%;
+    border-left-width: 1.5px;
+  }
+}
+
+.signs {
+  display: flex;
+  gap: clamp(12px, 5vw, 56px);
+  padding: 0;
+  list-style: none;
+}
+
+.signs li {
+  display: grid;
+  flex: 0 1 150px;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.signs svg {
+  width: 100%;
+}
+
+.signs b {
+  font-size: 1.375rem;
+}
+
+.photo {
+  display: block;
+  width: min(100%, 600px);
+  height: auto;
+  border-radius: 6px;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  max-width: 900px;
+  padding: 0;
+  list-style: none;
+}
+
+.photos li {
+  display: grid;
+  gap: 6px;
+}
+
+.photos b {
+  font-family: var(--font-display), serif;
+  font-size: 1.25rem;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
