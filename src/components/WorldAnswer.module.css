@@ -335,11 +335,15 @@
 
 .label text {
   fill: var(--color);
-  stroke: #fff;
-  stroke-width: 7;
-  paint-order: stroke;
   font-size: 28px;
   font-weight: 700;
+}
+
+.label .halo {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-linejoin: round;
 }
 
 .label[data-look="example"] {
@@ -354,7 +358,7 @@
   --color: var(--brick);
 }
 
-.label[data-look="wrong"] text {
+.label[data-look="wrong"] .ink {
   text-decoration: line-through;
 }
 
@@ -368,8 +372,11 @@
   }
 
   .label text {
-    stroke-width: 12;
     font-size: 40px;
+  }
+
+  .label .halo {
+    stroke-width: 12;
   }
 }
 

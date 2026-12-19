@@ -305,7 +305,12 @@ function Label({ name, point: [x, y], middle, area, look }: LabelProps) {
   return (
     <g className={styles.label} data-look={look}>
       <path d={`M0 0H${length}m-13-8 13 8-13 8`} transform={`translate(${fromX} ${fromY}) rotate(${angle})`} />
-      <text x={textX} y={textY} textAnchor={side < 0 ? "start" : "end"}>{name}</text>
+      {/* Белая подложка отдельно: иначе её обводка ложится и на черту зачёркивания и стирает буквы над ней. */}
+      {["halo", "ink"].map((layer) => (
+        <text key={layer} className={styles[layer]} x={textX} y={textY} textAnchor={side < 0 ? "start" : "end"} aria-hidden={layer === "halo" || undefined}>
+          {name}
+        </text>
+      ))}
     </g>
   );
 }

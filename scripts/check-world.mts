@@ -4,7 +4,8 @@ import { isAnswered, isComplete, isCorrect, maxPoints, variants, type Task, type
 import { continents, type Continent } from "../src/data/world/map.ts";
 import { regions } from "../src/data/world/regions.ts";
 import { naturalZones, zoneMiddles, type NaturalZone } from "../src/data/world/zones.ts";
-import { findRegion, gradeWorld, isInNaturalZone, isOnContinent, rightWorldAnswer } from "../src/lib/world.ts";
+import { bodyParts } from "../src/data/world/body.ts";
+import { checkBody, findRegion, gradeWorld, isInNaturalZone, isOnContinent, rightWorldAnswer } from "../src/lib/world.ts";
 
 const problems: string[] = [];
 const labels = ["1", "2.1", "2.2", "2.3", "3", "4", "5", "6.1", "6.2", "7.1", "7.2", "8.1", "8.2", "9.1", "9.2", "10.1", "10.2"];
@@ -113,6 +114,11 @@ const places: [given: string, region: string | undefined][] = [
   ["Нижний Новгород", undefined], ["Россия", undefined], ["область", undefined], ["Нижегородская", undefined], ["", undefined],
 ];
 for (const [given, region] of places) if (findRegion(given) !== region) problems.push(`Регион «${given}»: ${findRegion(given)}, а должно быть ${region}`);
+
+// Лодыжку показывают на любой ноге и часто тычут в косточку сбоку, а не в середину.
+const ankle = { kind: "body", parts: bodyParts("лодыжка") } as Parameters<typeof checkBody>[0];
+const ankles: [point: string, right: boolean][] = [["303,778", true], ["285,782", true], ["377,770", true], ["408,782", true], ["748,780", true], ["866,778", true], ["303,700", false], ["303,820", false]];
+for (const [point, right] of ankles) if (checkBody(ankle, point)[0] !== right) problems.push(`Лодыжка в точке ${point}: ${right ? "не засчитана" : "засчитана"}`);
 
 if (problems.length) {
   console.error(problems.join("\n"));
