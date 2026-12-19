@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { findSubject } from "@/data/catalog";
 import { maxPoints, type Review, type Task, type Variant } from "@/data/variants";
 import checks from "@/images/checks.webp";
 import sprout from "@/images/sprout.webp";
@@ -60,6 +61,8 @@ export function VariantResult(props: Props) {
   const problems = [...wrong, ...partial, ...empty, ...unchecked];
   const reviewTitle = wrong.length + partial.length > 0 ? "Разбор ошибок" : "Решения";
   const scale = markScales[variant.subject];
+  /** Родитель подходит к экрану позже и должен сразу понять, по какому предмету результат. */
+  const subject = findSubject(variant.subject);
 
   /** Админу, который смотрит чужую попытку, сообщать некому. */
   const canReport = !props.past || props.past.own;
@@ -101,7 +104,13 @@ export function VariantResult(props: Props) {
       <div className={`wrap ${styles.inner}`} data-wide={(variant.reading || variant.texts) && ""}>
           {props.past && <Link href={props.past.back.href} className={styles.back}>{props.past.back.label}</Link>}
           <div className={styles.sheet}>
-            <div className={styles.summary}>
+            {subject && (
+              <p className={styles.subject}>
+                <Image src={subject.image} alt="" sizes="56px" loading="eager" className={styles.subjectPicture} />
+                {subject.name}
+              </p>
+            )}
+            <div className={styles.summary} data-after-subject={subject && ""}>
               <div>
                 <ul className={styles.facts}>
                   <li><SheetIcon />Вариант {variant.number}</li>
