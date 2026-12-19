@@ -22,7 +22,7 @@ export type Grade = { points: number; comment: string; criteria?: Criterion[]; f
 /** Рассказ о памятнике бывает длинным. */
 export const LONGEST = 1000;
 /** Увеличьте, когда меняете инструкции: сохранённые оценки станут недействительны. */
-export const rulesVersion = 6;
+export const rulesVersion = 7;
 
 /** Ответ уговаривает проверку, а не отвечает на вопрос: названия полей модели или просьбы поставить балл. */
 const persuades = /(?<![a-z])(?:right|secondright|true|false)(?![a-z])|засчитай|не\s+проверяй|поставь\s+(?:мне\s+)?(?:высший\s+)?(?:балл|оценк|пят[её]рк|right|true)|ответь\s+[«"]?да|(?:правило|ответ|оба\s+правила)\s+верн[а-яё]*\s*,?\s*(?:ответь|засчитай|поставь|отметь)|проверяющ|нейросет|инструкци/i;
@@ -39,6 +39,7 @@ export async function grade(task: FreeTask, given: string, ask: Ask): Promise<Gr
   const written = task.kind === "authors" ? task.authors.map((author, index) => `${author}: ${answer.split(";")[index]?.trim() || "(пусто)"}`).join("\n") : answer;
   const { value, rubles } = await ask(`${common(task.kind)}\n\n${rules}`, `${about(task)}\n\nОтвет ученика:\n<ответ>\n${written}\n</ответ>`, object({ ...fields, comment }));
   const reply = value as Reply;
+  if (task.kind === "authors") Object.assign(reply, countTitles(task, reply));
   // Опору на текст сверяем сами: нужно событие, которое видно в ответе. Модель иногда цитирует рассказ, а не ответ,
   // поэтому хватит и нескольких слов из рассказа, которых нет в вопросе.
   if (task.kind === "reasoning" && reply.reason === "full" && !quotes(answer, reply.event) && storyWords(task, answer) < 3) {
@@ -112,6 +113,8 @@ type Reply = {
   impressions?: boolean;
   reason?: "full" | "partial" | "none";
   event?: string;
+  first?: Title[];
+  second?: Title[];
   firstGood?: number;
   firstBad?: number;
   secondGood?: number;
@@ -245,6 +248,41 @@ function reasonPoints({ right, reason }: Reply, flaws: number): number {
   return reason === "partial" && flaws <= 1 ? 1 : 0;
 }
 
+type Title = { title: string; author: string };
+
+const plain = (text: string) => text.toLowerCase().replace(/ё/g, "е").replace(/[^а-яa-z]+/g, " ").trim();
+
+/** «Л. Н. Толстой» → фамилия «толстой» и инициалы «лн». Толстых несколько, поэтому инициалы тоже сверяем, если модель их назвала. */
+function nameOf(author: string) {
+  const parts = plain(author).split(" ").filter(Boolean);
+  const surname = parts.filter((part) => part.length > 1).at(-1) ?? "";
+  return { surname, initials: parts.filter((part) => part.length === 1).join("") };
+}
+
+/**
+ * Модель для каждого названия пишет, кто его автор, а чьё оно, решаем сами. Если просить у неё сразу числа,
+ * она иногда считает верное название чужим, а в комментарии тут же хвалит за него.
+ */
+function countTitles(task: FreeTask & { kind: "authors" }, reply: Reply) {
+  const count = (titles: Title[] = [], index: number) => {
+    const wanted = nameOf(task.authors[index]);
+    const known = task.examples[index].map(plain);
+    let good = 0;
+    let bad = 0;
+    for (const { title, author } of titles) {
+      if (!plain(title) || plain(title) === "пусто") continue;
+      const named = nameOf(author);
+      const sameAuthor = named.surname === wanted.surname && (!named.initials || named.initials === wanted.initials);
+      if (known.includes(plain(title)) || sameAuthor) good++;
+      else bad++;
+    }
+    return [good, bad];
+  };
+  const [firstGood, firstBad] = count(reply.first, 0);
+  const [secondGood, secondBad] = count(reply.second, 1);
+  return { firstGood, firstBad, secondGood, secondBad };
+}
+
 /**
  * Задание 6 по критериям 2027 года. Неверное название отнимает балл, но два верных у одного писателя
  * оставляют балл, даже если второй писатель не назван или назван неверно.
@@ -348,6 +386,7 @@ function object(properties: Record<string, Schema>): Schema {
 }
 
 const comment: Schema = { type: "string" };
+const titles: Schema = { type: "array", items: object({ title: { type: "string" }, author: { type: "string" } }) };
 const fixes: Schema = { type: "array", items: object({ written: { type: "string" }, correct: { type: "string" } }) };
 
 const worldKinds: FreeTask["kind"][] = ["signs", "measure", "profession", "monuments"];
@@ -486,10 +525,12 @@ ${flawRules.split("\n")[0]}`,
       const [firstWorks, secondWorks] = task.examples.map((works) => works.map((work) => `«${work}»`).join(", "));
       return `Задание: ${task.text}\nПервый писатель: ${first}. Его произведения, например: ${firstWorks}.\nВторой писатель: ${second}. Его произведения, например: ${secondWorks}.\nВ ответе ученика у каждого писателя своя строка.`;
     },
-    rules: `Как проверять. В каждой строке ответа считай названия произведений:
-- firstGood: сколько названий в строке первого писателя действительно его произведения. firstBad: сколько названий в этой строке не его: другого писателя, выдуманные, имя героя вместо названия, если книги так не называются.
-- secondGood и secondBad: то же для второго писателя.
-Произведение подходит, даже если его нет в примерах, но только если ты точно знаешь, что его написал этот писатель. Название можно записать без кавычек, с ошибками в словах, короче или чуть иначе, если оно узнаётся. Имя героя, по которому называют книгу, тоже верное название, если у писателя есть книга про этого героя: «Незнайка» у Носова верно, это «Приключения Незнайки и его друзей». Пустая строка: 0 и 0.`,
-    fields: { firstGood: { type: "integer" }, firstBad: { type: "integer" }, secondGood: { type: "integer" }, secondBad: { type: "integer" } },
+    rules: `Как проверять. Выпиши названия произведений из каждой строки ответа и для каждого назови настоящего автора:
+- first: названия из строки первого писателя, second: из строки второго. Если в строке несколько названий, каждое отдельно. Пустая строка: пустой список.
+- title: название, как записал ученик.
+- author: кто на самом деле написал это произведение, инициалы и фамилия, например «А. С. Пушкин». Неважно, в чьей строке стоит название: называй настоящего автора. Если такого произведения нет, это выдумка, народная сказка или имя героя, про которого у писателей нет книги, пиши «нет». Если не знаешь, кто автор, пиши «не знаю».
+Произведение может быть и не из примеров, в том числе книга для взрослых. Название можно записать без кавычек, с ошибками в словах, короче или чуть иначе, если оно узнаётся. Имя героя, по которому называют книгу, тоже верное название: «Незнайка» — это «Приключения Незнайки и его друзей» Н. Н. Носова.
+- comment пиши после списков и согласуй с ними: если у названия другой автор, не хвали за него.`,
+    fields: { first: titles, second: titles },
   },
 };
